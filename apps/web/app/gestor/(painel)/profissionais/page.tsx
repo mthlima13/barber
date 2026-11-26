@@ -162,7 +162,7 @@ export default function ProfissionaisPage() {
                   <p className="font-semibold">
                     {barber.displayName}
                     {!barber.active && (
-                      <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs text-slate-600">
+                      <span className="ml-2 rounded bg-zinc-700 px-2 py-0.5 text-xs text-zinc-300">
                         inativo
                       </span>
                     )}
@@ -182,7 +182,7 @@ export default function ProfissionaisPage() {
                     className={`rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
                       hoursFor === barber.id
                         ? "bg-zinc-700 text-zinc-100"
-                        : "border border-slate-300 hover:bg-slate-50"
+                        : "border border-zinc-700 text-zinc-200 hover:bg-zinc-800"
                     }`}
                     disabled={busy}
                     onClick={() =>
@@ -205,7 +205,7 @@ export default function ProfissionaisPage() {
                       className={`rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
                         credentialsFor === barber.id
                           ? "bg-zinc-700 text-zinc-100"
-                          : "border border-slate-300 hover:bg-slate-50"
+                          : "border border-zinc-700 text-zinc-200 hover:bg-zinc-800"
                       }`}
                       disabled={busy}
                       onClick={() =>
