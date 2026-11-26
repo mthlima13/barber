@@ -25,6 +25,15 @@ function Icon({ name }: { name: string }) {
           <path d="M16 3v4M8 3v4M3 11h18" />
         </svg>
       );
+    case "dashboard":
+      return (
+        <svg {...common}>
+          <rect x="3" y="3" width="7" height="9" rx="1" />
+          <rect x="14" y="3" width="7" height="5" rx="1" />
+          <rect x="14" y="12" width="7" height="9" rx="1" />
+          <rect x="3" y="16" width="7" height="5" rx="1" />
+        </svg>
+      );
     case "bell":
       return (
         <svg {...common}>
@@ -100,6 +109,7 @@ export default function PainelLayout({
   const navItems = isBarber
     ? [{ href: "/gestor/minha-agenda", label: "Minha agenda", icon: "calendar" }]
     : [
+        { href: "/gestor/dashboard", label: "Dashboard", icon: "dashboard" },
         { href: "/gestor", label: "Agenda", icon: "calendar" },
         { href: "/gestor/fila", label: "Fila de espera", icon: "bell" },
         { href: "/gestor/servicos", label: "Servicos", icon: "scissors" },

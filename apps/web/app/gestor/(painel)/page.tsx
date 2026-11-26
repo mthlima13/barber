@@ -4,8 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   getAgenda,
-  getOutbox,
-  getSummary,
   listBarbers,
   listServices,
   updateAppointmentStatus,
@@ -13,8 +11,6 @@ import {
   DEFAULT_SLUG,
   type Appointment,
   type BarberAdmin,
-  type DashboardSummary,
-  type OutboxEvent,
   type ServiceAdmin,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -137,8 +133,6 @@ export default function AgendaPage() {
   const [days, setDays] = useState<Record<string, Appointment[]> | null>(null);
   const [services, setServices] = useState<ServiceAdmin[]>([]);
   const [barbers, setBarbers] = useState<BarberAdmin[]>([]);
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [outbox, setOutbox] = useState<OutboxEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -157,22 +151,17 @@ export default function AgendaPage() {
     if (!token) return;
     setError(null);
     try {
-      const [serviceList, barberList, summaryToday, events, ...perDay] =
-        await Promise.all([
-          listServices(token),
-          listBarbers(token),
-          getSummary(today, token).catch(() => null),
-          getOutbox(token).catch(() => null),
-          ...weekDates.map((date) => getAgenda(date, token)),
-        ]);
+      const [serviceList, barberList, ...perDay] = await Promise.all([
+        listServices(token),
+        listBarbers(token),
+        ...weekDates.map((date) => getAgenda(date, token)),
+      ]);
       const byDay: Record<string, Appointment[]> = {};
       weekDates.forEach((date, index) => {
         byDay[date] = perDay[index];
       });
       setServices(serviceList);
       setBarbers(barberList);
-      setSummary(summaryToday);
-      setOutbox(events);
       setDays(byDay);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
@@ -410,64 +399,13 @@ export default function AgendaPage() {
         </div>
       )}
 
-      {/* Resumo e outbox preservados (recursos do painel, agora abaixo da grade) */}
-      {summary && (
-        <details className="mt-6 rounded-xl border border-zinc-800 bg-[#0e0e0e] p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-zinc-200">
-            Resumo de hoje
-          </summary>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-            <SummaryCard
-              label="Reservas"
-              value={String(summary.appointments.total)}
-              hint={`${summary.appointments.confirmed} confirmadas, ${summary.appointments.pending} pendentes`}
-            />
-            <SummaryCard
-              label="Previsao"
-              value={price(summary.appointments.expectedRevenueCents)}
-              hint="pendentes + confirmadas + concluidas"
-            />
-            <SummaryCard
-              label="Fila de espera"
-              value={String(summary.waitlist.waiting + summary.waitlist.offered)}
-              hint={`${summary.waitlist.waiting} aguardando`}
-            />
-            <SummaryCard
-              label="Outbox"
-              value={String(summary.outbox.pending)}
-              hint={
-                summary.outbox.failed > 0
-                  ? `${summary.outbox.failed} com falha — verificar`
-                  : "sem falhas"
-              }
-              alert={summary.outbox.failed > 0}
-            />
-            <SummaryCard
-              label="Concluidas"
-              value={String(summary.appointments.completed)}
-              hint={`${summary.appointments.noShow} nao compareceu`}
-            />
-          </div>
-        </details>
-      )}
-
-      {outbox && outbox.length > 0 && (
-        <details className="mt-3 rounded-xl border border-zinc-800 bg-[#0e0e0e] p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-zinc-200">
-            Notificacoes (outbox)
-          </summary>
-          <p className="mt-2 text-xs text-zinc-500">
-            {outbox.filter((e) => e.status === "SENT").length} enviadas, {" "}
-            {outbox.filter((e) => e.status === "PENDING").length} pendentes, {" "}
-            {outbox.filter((e) => e.status === "FAILED").length} com falha.
-          </p>
-          <ul className="mt-2 grid gap-1">
-            {outbox.slice(0, 15).map((event) => (
-              <OutboxRow key={event.id} event={event} />
-            ))}
-          </ul>
-        </details>
-      )}
+      <p className="mt-3 text-xs text-zinc-600">
+        Resumo do dia e notificacoes ficam no{" "}
+        <Link href="/gestor/dashboard" className="text-amber-400 hover:text-amber-300">
+          Dashboard
+        </Link>
+        .
+      </p>
     </div>
   );
 }
@@ -624,74 +562,3 @@ function DayColumn({
   );
 }
 
-/** Cartao do resumo do dia (GET /api/v1/dashboard/summary). */
-function SummaryCard({
-  label,
-  value,
-  hint,
-  alert = false,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  alert?: boolean;
-}) {
-  return (
-    <div
-      className={`rounded-lg p-3 ${
-        alert
-          ? "border border-red-900 bg-red-950/40"
-          : "border border-zinc-800 bg-[#141414]"
-      }`}
-    >
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className="mt-1 text-lg font-bold text-zinc-100">{value}</p>
-      <p className={`text-xs ${alert ? "text-red-400" : "text-zinc-500"}`}>
-        {hint}
-      </p>
-    </div>
-  );
-}
-
-/** Linha da outbox no painel (falha destacada com o erro da ultima tentativa). */
-function OutboxRow({ event }: { event: OutboxEvent }) {
-  const badge =
-    event.status === "SENT"
-      ? "bg-emerald-400/15 text-emerald-300"
-      : event.status === "FAILED"
-        ? "bg-red-500/15 text-red-400"
-        : event.status === "SKIPPED"
-          ? "bg-zinc-700 text-zinc-300"
-          : "bg-amber-400/15 text-amber-300";
-  return (
-    <li
-      className={`flex flex-wrap items-center gap-2 rounded-lg border p-2 text-xs ${
-        event.status === "FAILED"
-          ? "border-red-900 bg-red-950/40"
-          : "border-zinc-800 bg-[#141414]"
-      }`}
-    >
-      <span className={`rounded-full px-2 py-0.5 font-semibold ${badge}`}>
-        {event.status}
-      </span>
-      <span className="font-medium text-zinc-200">{event.eventType}</span>
-      <span className="text-zinc-500">
-        {new Intl.DateTimeFormat("pt-BR", {
-          day: "2-digit",
-          month: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "America/Sao_Paulo",
-        }).format(new Date(event.createdAt))}
-      </span>
-      {event.attemptCount > 1 && (
-        <span className="text-zinc-600">({event.attemptCount} tentativas)</span>
-      )}
-      {event.lastError && (
-        <span className="ml-auto max-w-full truncate text-red-400" title={event.lastError}>
-          {event.lastError}
-        </span>
-      )}
-    </li>
-  );
-}
