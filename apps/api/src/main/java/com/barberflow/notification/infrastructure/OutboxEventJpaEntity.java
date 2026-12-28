@@ -174,4 +174,16 @@ public class OutboxEventJpaEntity {
     this.lastError = motivo;
     this.nextAttemptAt = null;
   }
+
+  /**
+   * Reenfileira manualmente um evento FAILED (retry pelo painel): volta
+   * para PENDING com o contador de tentativas zerado e entrega imediata
+   * (next_attempt_at nulo) — o worker tenta de novo no proximo ciclo.
+   */
+  public void reenfileirar() {
+    this.status = "PENDING";
+    this.attemptCount = 0;
+    this.lastError = null;
+    this.nextAttemptAt = null;
+  }
 }

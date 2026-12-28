@@ -249,6 +249,7 @@ public class AppointmentAppService {
         java.util.Map.of(
             "appointmentId", entity.getId(),
             "tenantId", entity.getTenantId(),
+            "customerId", entity.getCustomerId(),
             "previousStatus", previousStatus,
             "startsAt", entity.getStartsAt(),
             "status", "CANCELLED"));
@@ -293,6 +294,7 @@ public class AppointmentAppService {
         java.util.Map.of(
             "appointmentId", entity.getId(),
             "tenantId", entity.getTenantId(),
+            "customerId", entity.getCustomerId(),
             "previousStartsAt", previousStartsAt,
             "startsAt", newStartsAt,
             "endsAt", newEndsAt,
@@ -362,6 +364,7 @@ public class AppointmentAppService {
           java.util.Map.of(
               "appointmentId", entity.getId(),
               "tenantId", tenantId,
+              "customerId", entity.getCustomerId(),
               "previousStatus", previousStatus,
               "startsAt", entity.getStartsAt(),
               "status", "CANCELLED"));
@@ -377,6 +380,7 @@ public class AppointmentAppService {
           java.util.Map.of(
               "appointmentId", entity.getId(),
               "tenantId", tenantId,
+              "customerId", entity.getCustomerId(),
               "previousStatus", previousStatus,
               "startsAt", entity.getStartsAt(),
               "status", "CONFIRMED"));
@@ -434,6 +438,7 @@ public class AppointmentAppService {
           java.util.Map.of(
               "appointmentId", entity.getId(),
               "tenantId", principal.tenantId(),
+              "customerId", entity.getCustomerId(),
               "previousStatus", previousStatus,
               "startsAt", entity.getStartsAt(),
               "status", "CANCELLED"));

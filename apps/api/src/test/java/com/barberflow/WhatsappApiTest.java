@@ -159,6 +159,117 @@ class WhatsappApiTest extends BaseIntegrationTest {
     assertThat(event.getMessageId()).isNull();
   }
 
+  @Test
+  void workerDeliversConfirmedAndCancelledEventsToCustomer() throws Exception {
+    String idempotencyKey = UUID.randomUUID().toString();
+    var booked =
+        callWithHeader("POST", "/api/v1/public/appointments", bookBody("13:00"), idempotencyKey);
+    assertThat(booked.statusCode()).isEqualTo(201);
+    String appointmentId = extractId(booked.body());
+
+    // Confirmacao pelo gestor: o evento precisa ter customerId para o
+    // worker resolver telefone e nome (regressao: chegava a FAILED).
+    var confirmed =
+        callAuth("PATCH", "/api/v1/dashboard/appointments/" + appointmentId + "/status",
+            "{\"status\":\"CONFIRMED\"}");
+    assertThat(confirmed.statusCode()).isEqualTo(200);
+
+    var tenant = tenants.findBySlug(SLUG).orElseThrow();
+    var confirmEvent = outbox.findByTenantIdOrderByCreatedAtDesc(tenant.getId()).stream()
+        .filter(event -> "APPOINTMENT_CONFIRMED".equals(event.getEventType()))
+        .filter(event -> event.getPayloadJson().contains(appointmentId))
+        .findFirst()
+        .orElseThrow();
+    assertThat(confirmEvent.getPayloadJson()).contains("\"customerId\"");
+
+    var cancelledByManager =
+        callAuth("PATCH", "/api/v1/dashboard/appointments/" + appointmentId + "/status",
+            "{\"status\":\"CANCELLED\"}");
+    assertThat(cancelledByManager.statusCode()).isEqualTo(200);
+    var cancelEvent = outbox.findByTenantIdOrderByCreatedAtDesc(tenant.getId()).stream()
+        .filter(event -> "APPOINTMENT_CANCELLED".equals(event.getEventType()))
+        .filter(event -> event.getPayloadJson().contains(appointmentId))
+        .findFirst()
+        .orElseThrow();
+    assertThat(cancelEvent.getPayloadJson()).contains("\"customerId\"");
+
+    deliverUntilSettled(confirmEvent.getId());
+    deliverUntilSettled(cancelEvent.getId());
+    assertThat(outbox.findById(confirmEvent.getId()).orElseThrow().getStatus())
+        .isEqualTo("SENT");
+    assertThat(outbox.findById(cancelEvent.getId()).orElseThrow().getStatus())
+        .isEqualTo("SENT");
+  }
+
+  /** Executa ciclos do worker ate o evento sair de PENDING (ou esgotar). */
+  private void deliverUntilSettled(UUID eventId) {
+    var event = outbox.findById(eventId).orElseThrow();
+    int cycles = 0;
+    while ("PENDING".equals(event.getStatus()) && cycles++ < 50) {
+      worker.runOnce();
+      event = outbox.findById(eventId).orElseThrow();
+    }
+  }
+
+  @Test
+  void retryFailedEventRequeuesAndWorkerDelivers() throws Exception {
+    String idempotencyKey = UUID.randomUUID().toString();
+    var booked =
+        callWithHeader("POST", "/api/v1/public/appointments", bookBody("11:00"), idempotencyKey);
+    assertThat(booked.statusCode()).isEqualTo(201);
+    var event =
+        outbox.findByIdempotencyKey("appointment-created:" + idempotencyKey).orElseThrow();
+
+    // Simula esgotamento das tentativas (fila de analise)
+    event.marcarFalhaFinal("erro simulado");
+    outbox.saveAndFlush(event);
+
+    var retry = callAuth("POST", "/api/v1/dashboard/outbox/" + event.getId() + "/retry", null);
+    assertThat(retry.statusCode()).isEqualTo(200);
+    assertThat(retry.body()).contains("\"status\":\"PENDING\"");
+    assertThat(retry.body()).contains("\"attemptCount\":0");
+
+    // Acao do gestor auditada
+    var audit = callAuth("GET", "/api/v1/dashboard/audit", null);
+    assertThat(audit.body()).contains("\"action\":\"OUTBOX_RETRIED\"");
+    assertThat(audit.body()).contains(event.getId().toString());
+
+    // Worker entrega no proximo ciclo (backoff zero em teste)
+    var updated = outbox.findById(event.getId()).orElseThrow();
+    int cycles = 0;
+    while (!"SENT".equals(updated.getStatus()) && cycles++ < 50) {
+      worker.runOnce();
+      updated = outbox.findById(event.getId()).orElseThrow();
+    }
+    assertThat(updated.getStatus()).isEqualTo("SENT");
+    assertThat(updated.getAttemptCount()).isEqualTo(1);
+    assertThat(updated.getLastError()).isNull();
+  }
+
+  @Test
+  void retryRejectsNonFailedEventsAndUnknownIds() throws Exception {
+    String idempotencyKey = UUID.randomUUID().toString();
+    var booked =
+        callWithHeader("POST", "/api/v1/public/appointments", bookBody("12:00"), idempotencyKey);
+    assertThat(booked.statusCode()).isEqualTo(201);
+    var event =
+        outbox.findByIdempotencyKey("appointment-created:" + idempotencyKey).orElseThrow();
+
+    // PENDING ja esta na fila: conflito
+    var pending = callAuth("POST", "/api/v1/dashboard/outbox/" + event.getId() + "/retry", null);
+    assertThat(pending.statusCode()).isEqualTo(409);
+
+    // Evento inexistente
+    var unknown =
+        callAuth("POST", "/api/v1/dashboard/outbox/" + UUID.randomUUID() + "/retry", null);
+    assertThat(unknown.statusCode()).isEqualTo(404);
+
+    // Sem autenticacao
+    var unauthenticated =
+        call("POST", "/api/v1/dashboard/outbox/" + event.getId() + "/retry", null);
+    assertThat(unauthenticated.statusCode()).isEqualTo(401);
+  }
+
   // ------------------------------------------------------------------ helpers
 
   private static String webhookBody(String messageId) {

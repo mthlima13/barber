@@ -182,6 +182,38 @@ class AvailabilityApiTest extends BaseIntegrationTest {
   }
 
   @Test
+  void scheduleChangesAreAudited() throws Exception {
+    String barberId = createBarber("Auditoria " + UUID.randomUUID());
+    LocalDate date = testDate();
+    String dayIso = date.toString();
+
+    var hours = callAuth("PUT", "/api/v1/dashboard/barbers/" + barberId + "/hours",
+        "[{\"weekday\":" + weekdayOf(date) + ",\"startLocal\":\"09:00\",\"endLocal\":\"18:00\"}]");
+    assertThat(hours.statusCode()).isEqualTo(200);
+
+    var created = callAuth("POST", "/api/v1/dashboard/barbers/" + barberId + "/exceptions",
+        "{\"startAt\":\"" + dayIso + "T10:00:00-03:00\",\"endAt\":\""
+            + dayIso + "T11:00:00-03:00\",\"kind\":\"BLOCK\"}");
+    assertThat(created.statusCode()).isEqualTo(201);
+    String exceptionId = extractId(created.body());
+
+    var audit = callAuth("GET", "/api/v1/dashboard/audit", null);
+    assertThat(audit.statusCode()).isEqualTo(200);
+    assertThat(audit.body()).contains("\"action\":\"BUSINESS_HOURS_UPDATED\"");
+    assertThat(audit.body()).contains("\"action\":\"SCHEDULE_EXCEPTION_CREATED\"");
+    assertThat(audit.body()).contains(exceptionId);
+    assertThat(audit.body()).contains("\"actorId\":\"");
+
+    var deleted = callAuth("DELETE",
+        "/api/v1/dashboard/barbers/" + barberId + "/exceptions/" + exceptionId, null);
+    assertThat(deleted.statusCode()).isEqualTo(204);
+
+    var afterDelete = callAuth("GET", "/api/v1/dashboard/audit", null);
+    assertThat(afterDelete.body()).contains("\"action\":\"SCHEDULE_EXCEPTION_DELETED\"");
+    assertThat(afterDelete.body()).contains(exceptionId);
+  }
+
+  @Test
   void availabilityWithDisabledServiceReturns400() throws Exception {
     String barberId = createBarber("SemHab " + UUID.randomUUID());
     String serviceId = createService("Corte SH " + UUID.randomUUID(), 30);
