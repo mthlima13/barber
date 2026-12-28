@@ -43,7 +43,7 @@ class RateLimitApiTest extends BaseIntegrationTest {
     assertThat(blocked.headers().firstValue("Content-Type").orElse(""))
         .contains("application/problem+json");
     assertThat(blocked.body()).contains("\"status\":429");
-    assertThat(blocked.body()).contains("Muitas requisicoes");
+    assertThat(blocked.body()).contains("Muitas requisições");
   }
 
   @Test
@@ -63,7 +63,7 @@ class RateLimitApiTest extends BaseIntegrationTest {
 
   @Test
   void publicRoutesAreNotLimitedByAuthBucket() throws Exception {
-    // Leitura publica usa bucket proprio (300/min em teste): 16 requisicoes
+    // Leitura publica usa bucket proprio (300/min em teste): 16 requisições
     // seguidas nunca tocam o limite de auth (filtro roda antes do
     // controller; a rota pode responder 400 sem params — nunca 429)
     for (int i = 0; i < 16; i++) {
@@ -95,7 +95,7 @@ class RateLimitApiTest extends BaseIntegrationTest {
       assertThat(last.statusCode()).isEqualTo(401);
     }
     assertThat(limited).isTrue();
-    assertThat(last.body()).contains("Muitas requisicoes");
+    assertThat(last.body()).contains("Muitas requisições");
   }
 
   // ------------------------------------------------------------------ helpers

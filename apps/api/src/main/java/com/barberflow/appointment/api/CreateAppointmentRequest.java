@@ -1,5 +1,6 @@
 package com.barberflow.appointment.api;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
@@ -14,4 +15,4 @@ public record CreateAppointmentRequest(
     @NotNull UUID barberId,
     @NotNull UUID serviceId,
     @NotNull Instant startsAt,
-    @NotNull CustomerInput customer) {}
+    @NotNull @Valid CustomerInput customer) {}

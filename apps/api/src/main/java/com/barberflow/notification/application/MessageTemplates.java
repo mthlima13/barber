@@ -15,7 +15,7 @@ import java.util.Map;
 public final class MessageTemplates {
 
   private static final DateTimeFormatter WHEN =
-      DateTimeFormatter.ofPattern("dd/MM 'as' HH:mm", Locale.forLanguageTag("pt-BR"));
+      DateTimeFormatter.ofPattern("dd/MM 'às' HH:mm", Locale.forLanguageTag("pt-BR"));
 
   private MessageTemplates() {}
 
@@ -24,55 +24,55 @@ public final class MessageTemplates {
       String eventType, Map<String, Object> payload, String customerName, ZoneId zone) {
     return switch (eventType) {
       case OutboxEvents.APPOINTMENT_CREATED ->
-          "Ola, "
+          "Olá, "
               + customerName
-              + "! Sua reserva esta marcada para "
+              + "! Sua reserva está marcada para "
               + when(payload, "startsAt", zone)
-              + ". Se precisar remarcar ou cancelar, use o link seguro que voce recebeu.";
+              + ". Se precisar remarcar ou cancelar, use o link seguro que você recebeu.";
       case OutboxEvents.APPOINTMENT_CANCELLED ->
-          "Ola, "
+          "Olá, "
               + customerName
               + "! Sua reserva de "
               + when(payload, "startsAt", zone)
-              + " foi cancelada. Quando quiser, agende um novo horario.";
+              + " foi cancelada. Quando quiser, agende um novo horário.";
       case OutboxEvents.APPOINTMENT_CONFIRMED ->
           "Boa, "
               + customerName
               + "! Sua reserva de "
               + when(payload, "startsAt", zone)
-              + " esta CONFIRMADA. Ate la!";
+              + " está CONFIRMADA. Até lá!";
       case OutboxEvents.APPOINTMENT_RESCHEDULED ->
-          "Ola, "
+          "Olá, "
               + customerName
-              + "! Sua reserva foi remarcada: agora sera "
+              + "! Sua reserva foi remarcada: agora será "
               + when(payload, "startsAt", zone)
               + ".";
       case OutboxEvents.WAITLIST_SLOT_AVAILABLE ->
-          "Boa noticia, "
+          "Boa notícia, "
               + customerName
-              + "! Abriu um horario "
+              + "! Abriu um horário "
               + when(payload, "startsAt", zone)
-              + ". Abra o link seguro da sua inscricao na lista de espera para confirmar"
-              + " em ate 5 minutos.";
+              + ". Abra o link seguro da sua inscrição na lista de espera para confirmar"
+              + " em até 5 minutos.";
       case OutboxEvents.APPOINTMENT_REMINDER ->
-          "Ola, "
+          "Olá, "
               + customerName
-              + "! Lembrete: sua reserva esta marcada para "
+              + "! Lembrete: sua reserva está marcada para "
               + when(payload, "startsAt", zone)
-              + ". Se precisar remarcar ou cancelar, use o link seguro que voce recebeu.";
+              + ". Se precisar remarcar ou cancelar, use o link seguro que você recebeu.";
       case OutboxEvents.APPOINTMENT_EXPIRED ->
-          "Ola, "
+          "Olá, "
               + customerName
               + "! Sua reserva de "
               + when(payload, "startsAt", zone)
-              + " expirou: estava pendente de confirmacao e foi cancelada automaticamente."
-              + " Quando quiser, agende um novo horario.";
+              + " expirou: estava pendente de confirmação e foi cancelada automaticamente."
+              + " Quando quiser, agende um novo horário.";
       case OutboxEvents.MANAGER_APPOINTMENT_CREATED ->
           "Nova reserva para "
               + customerName
               + ": "
               + when(payload, "startsAt", zone)
-              + " (status pendente de confirmacao).";
+              + " (status pendente de confirmação).";
       case OutboxEvents.MANAGER_WAITLIST_JOINED ->
           customerName
               + " entrou na lista de espera para "
@@ -82,12 +82,12 @@ public final class MessageTemplates {
           customerName
               + " cancelou a reserva de "
               + when(payload, "startsAt", zone)
-              + ". O horario esta livre de novo.";
+              + ". O horário está livre de novo.";
       case OutboxEvents.MANAGER_APPOINTMENT_RESCHEDULED ->
           customerName
               + " remarcou a reserva: antes "
               + when(payload, "previousStartsAt", zone)
-              + ", agora sera "
+              + ", agora será "
               + when(payload, "startsAt", zone)
               + ".";
       default -> null;
@@ -97,7 +97,7 @@ public final class MessageTemplates {
   private static String when(Map<String, Object> payload, String field, ZoneId zone) {
     Object value = payload.get(field);
     if (value == null) {
-      return "(horario a confirmar)";
+      return "(horário a confirmar)";
     }
     return WHEN.format(Instant.parse(value.toString()).atZone(zone));
   }

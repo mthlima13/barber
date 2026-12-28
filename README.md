@@ -9,7 +9,7 @@ por **WhatsApp (Cloud API)** — tudo com LGPD desde a primeira linha.
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-brightgreen)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black)
-![Testes](https://img.shields.io/badge/testes%20de%20integra%C3%A7%C3%A3o-104-green)
+![Testes](https://img.shields.io/badge/testes%20de%20integra%C3%A7%C3%A3o-110-green)
 
 <!-- Screenshots: capture conforme docs/DEMO.md e descomente o bloco.
 <p align="center">
@@ -65,7 +65,8 @@ flowchart LR
 | Brute force em rotas com token no caminho | Rate limit **antes do Spring Security**, por IP com janela deslizante (`RateLimitConfig`) |
 | Privacidade real | Consentimento na coleta, acesso/exclusão do titular, anonimização irreversível, política versionada (`PrivacyService`) |
 | Notificação FAILED não fica perdida | Retry manual no dashboard reenfileira o evento (`PENDING`, contador zerado) e audita a ação (`OutboxAdminService`) |
-| Confiança de refatoração | **104 testes de integração** em PostgreSQL real (Testcontainers singleton + Flyway), CI no GitHub Actions |
+| Erros e mensagens consistentes | Validações expõem mensagens acentuadas em `detail`/`errors` (problem+json), JSON 401/429 em UTF-8, motivos do worker e templates de WhatsApp em português (`ApiExceptionHandler`, `MessageTemplates`) |
+| Confiança de refatoração | **110 testes de integração** em PostgreSQL real (Testcontainers singleton + Flyway), CI no GitHub Actions |
 
 <details>
 <summary><strong>Funcionalidades</strong></summary>
@@ -171,7 +172,7 @@ Desenvolvimento sem Docker e demais variáveis: `.env.example`.
 
 ```bash
 cd apps/api
-mvn verify   # 104 testes de integracao (Testcontainers; requer Docker)
+mvn verify   # 110 testes de integracao (Testcontainers; requer Docker)
 ```
 
 ### Métricas

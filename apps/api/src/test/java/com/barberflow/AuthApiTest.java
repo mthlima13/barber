@@ -69,6 +69,8 @@ class AuthApiTest extends BaseIntegrationTest {
   void dashboardWithoutTokenReturns401() throws Exception {
     var response = call("GET", "/api/v1/dashboard/services", null);
     assertThat(response.statusCode()).isEqualTo(401);
+    // JSON manual do filtro de seguranca em UTF-8 (titulo acentuado)
+    assertThat(response.body()).contains("Não autenticado");
   }
 
   @Test

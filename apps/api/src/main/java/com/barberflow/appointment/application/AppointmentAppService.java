@@ -102,7 +102,7 @@ public class AppointmentAppService {
             .findBySlug(request.slug())
             .orElseThrow(
                 () -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Barbearia nao encontrada: '" + request.slug() + "'"));
+                    HttpStatus.NOT_FOUND, "Barbearia não encontrada: '" + request.slug() + "'"));
 
     if (idempotencyKey != null && !idempotencyKey.isBlank()) {
       Optional<AppointmentJpaEntity> existing =
@@ -114,22 +114,22 @@ public class AppointmentAppService {
     }
 
     if (request.startsAt().isBefore(java.time.Instant.now())) {
-      throw badRequest("Horario da reserva ja passou");
+      throw badRequest("Horário da reserva já passou");
     }
 
     // LGPD (spec, linha 223): sem aceite da politica de privacidade, a
     // coleta de dados pessoais nao acontece (base legal: consentimento).
     if (!request.customer().consented()) {
-      throw badRequest("E necessario aceitar a politica de privacidade");
+      throw badRequest("É necessário aceitar a política de privacidade");
     }
 
     BarberJpaEntity barber = requireActiveBarber(tenant.getId(), request.barberId());
     ServiceJpaEntity service = requireActiveService(tenant.getId(), request.serviceId());
     if (!service.isActive() || !barber.isActive()) {
-      throw notFound("Profissional ou servico indisponivel nesta barbearia");
+      throw notFound("Profissional ou serviço indisponível nesta barbearia");
     }
     if (!availabilityJdbc.serviceEnabled(tenant.getId(), barber.getId(), service.getId())) {
-      throw badRequest("Servico nao habilitado para este profissional");
+      throw badRequest("Serviço não habilitado para este profissional");
     }
 
     // Revalidacao no servidor (spec, secao 7.4): duracao sempre do servico.
@@ -167,7 +167,7 @@ public class AppointmentAppService {
       metrics.appointmentConflict();
       ZoneId zone = ZoneId.of(tenant.getTimezone());
       throw new AppointmentConflictException(
-          "Horario indisponivel para este profissional",
+          "Horário indisponível para este profissional",
           slotValidator.alternatives(
               tenant.getId(),
               tenant.getTimezone(),
@@ -274,14 +274,14 @@ public class AppointmentAppService {
   public AppointmentResponse rescheduleForCustomer(
       AuthPrincipal principal, UUID appointmentId, java.time.Instant newStartsAt) {
     if (newStartsAt.isBefore(java.time.Instant.now())) {
-      throw badRequest("Novo horario da reserva ja passou");
+      throw badRequest("Novo horário da reserva já passou");
     }
     AppointmentJpaEntity entity = loadForCustomer(principal, appointmentId);
     TenantJpaEntity tenant = requireTenant(entity.getTenantId());
     ServiceJpaEntity service =
         services
             .findByIdAndTenantId(entity.getServiceId(), entity.getTenantId())
-            .orElseThrow(() -> notFound("Servico da reserva nao existe mais"));
+            .orElseThrow(() -> notFound("Serviço da reserva não existe mais"));
 
     Instant newEndsAt = newStartsAt.plus(Duration.ofMinutes(entity.getDurationMinutesSnapshot()));
     validateSlot(tenant, null, service, newStartsAt, newEndsAt, entity.getId());
@@ -346,7 +346,7 @@ public class AppointmentAppService {
     AppointmentJpaEntity entity =
         appointments
             .findByIdAndTenantId(appointmentId, tenantId)
-            .orElseThrow(() -> notFound("Reserva nao encontrada para esta barbearia"));
+            .orElseThrow(() -> notFound("Reserva não encontrada para esta barbearia"));
     String previousStatus = entity.getStatus();
     transition(entity, newStatus);
     audits.record(
@@ -417,10 +417,10 @@ public class AppointmentAppService {
     AppointmentJpaEntity entity =
         appointments
             .findByIdAndTenantId(appointmentId, principal.tenantId())
-            .orElseThrow(() -> notFound("Reserva nao encontrada"));
+            .orElseThrow(() -> notFound("Reserva não encontrada"));
     if (!barber.getId().equals(entity.getBarberId())) {
       // Agenda de outro profissional: 404 (nao revela existencia)
-      throw notFound("Reserva nao encontrada");
+      throw notFound("Reserva não encontrada");
     }
     String previousStatus = entity.getStatus();
     transition(entity, newStatus);
@@ -452,13 +452,13 @@ public class AppointmentAppService {
   /** Perfil BARBER vinculado a conta autenticada; sem vinculo, negado. */
   private BarberJpaEntity requireLinkedBarber(AuthPrincipal principal) {
     if (principal == null) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Token de acesso necessario");
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Token de acesso necessário");
     }
     return barbers
         .findByTenantIdAndUserId(principal.tenantId(), principal.userId())
         .orElseThrow(
             () -> new ResponseStatusException(
-                HttpStatus.FORBIDDEN, "Usuario sem perfil de profissional nesta barbearia"));
+                HttpStatus.FORBIDDEN, "Usuário sem perfil de profissional nesta barbearia"));
   }
 
   private void validateSlot(
@@ -475,7 +475,7 @@ public class AppointmentAppService {
           appointments
               .findById(ignoreAppointmentId)
               .map(AppointmentJpaEntity::getBarberId)
-              .orElseThrow(() -> notFound("Reserva nao encontrada"));
+              .orElseThrow(() -> notFound("Reserva não encontrada"));
     }
     slotValidator.validateFree(
         tenant, barberId, service.getId(), startsAt, endsAt, ignoreAppointmentId, null);
@@ -485,22 +485,22 @@ public class AppointmentAppService {
     if (!VALID_TRANSITIONS.contains(entity.getStatus() + "->" + newStatus)) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT,
-          "Transicao de status invalida: " + entity.getStatus() + " -> " + newStatus);
+          "Transição de status inválida: " + entity.getStatus() + " -> " + newStatus);
     }
     entity.definirStatus(newStatus);
   }
 
   private AppointmentJpaEntity loadForCustomer(AuthPrincipal principal, UUID appointmentId) {
     if (principal == null || !"CUSTOMER".equals(principal.role())) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Token de gerenciamento necessario");
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Token de gerenciamento necessário");
     }
     if (!principal.userId().equals(appointmentId)) {
       // Nao revela reservas de terceiros
-      throw notFound("Reserva nao encontrada");
+      throw notFound("Reserva não encontrada");
     }
     return appointments
         .findByIdAndTenantId(appointmentId, principal.tenantId())
-        .orElseThrow(() -> notFound("Reserva nao encontrada"));
+        .orElseThrow(() -> notFound("Reserva não encontrada"));
   }
 
   private CustomerJpaEntity getOrCreateCustomer(UUID tenantId, String name, String phone) {
@@ -512,19 +512,19 @@ public class AppointmentAppService {
   private BarberJpaEntity requireActiveBarber(UUID tenantId, UUID barberId) {
     return barbers
         .findByIdAndTenantId(barberId, tenantId)
-        .orElseThrow(() -> notFound("Profissional nao encontrado para esta barbearia"));
+        .orElseThrow(() -> notFound("Profissional não encontrado para esta barbearia"));
   }
 
   private ServiceJpaEntity requireActiveService(UUID tenantId, UUID serviceId) {
     return services
         .findByIdAndTenantId(serviceId, tenantId)
-        .orElseThrow(() -> notFound("Servico nao encontrado para esta barbearia"));
+        .orElseThrow(() -> notFound("Serviço não encontrado para esta barbearia"));
   }
 
   private TenantJpaEntity requireTenant(UUID tenantId) {
     return tenants
         .findById(tenantId)
-        .orElseThrow(() -> notFound("Barbearia nao encontrada"));
+        .orElseThrow(() -> notFound("Barbearia não encontrada"));
   }
 
   private String manageToken(AppointmentJpaEntity entity) {

@@ -70,6 +70,6 @@ public class PublicBarbershopController {
     return tenants
         .findBySlug(slug)
         .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Barbearia nao encontrada"));
+            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Barbearia não encontrada"));
   }
 }

@@ -62,11 +62,11 @@ public class AvailabilityAdminService {
       if (request.startLocal() == null
           || request.endLocal() == null
           || !request.startLocal().isBefore(request.endLocal())) {
-        throw badRequest("Expediente precisa ter inicio antes do fim (weekday "
+        throw badRequest("Expediente precisa ter início antes do fim (dia da semana "
             + request.weekday() + ")");
       }
       if (!weekdays.add(request.weekday())) {
-        throw badRequest("Duplicata de weekday no expediente: " + request.weekday());
+        throw badRequest("Dia da semana duplicado no expediente: " + request.weekday());
       }
     }
 
@@ -105,10 +105,10 @@ public class AvailabilityAdminService {
     if (request.startAt() == null
         || request.endAt() == null
         || !request.startAt().isBefore(request.endAt())) {
-      throw badRequest("Bloqueio precisa ter inicio antes do fim");
+      throw badRequest("Bloqueio precisa ter início antes do fim");
     }
     if (request.kind() == null || !KINDS.contains(request.kind())) {
-      throw badRequest("kind deve ser DAY_OFF ou BLOCK");
+      throw badRequest("Tipo de exceção deve ser DAY_OFF ou BLOCK");
     }
 
     ScheduleExceptionJpaEntity saved =
@@ -127,7 +127,7 @@ public class AvailabilityAdminService {
             .orElseThrow(
                 () ->
                     new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Bloqueio nao encontrado para este profissional"));
+                        HttpStatus.NOT_FOUND, "Bloqueio não encontrado para este profissional"));
     exceptions.delete(entity);
   }
 
@@ -138,7 +138,7 @@ public class AvailabilityAdminService {
             .orElseThrow(
                 () ->
                     new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Profissional nao encontrado para esta barbearia"));
+                        HttpStatus.NOT_FOUND, "Profissional não encontrado para esta barbearia"));
     return barber;
   }
 

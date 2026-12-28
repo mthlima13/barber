@@ -8,5 +8,5 @@ public record StatusUpdateRequest(
     @NotBlank
         @Pattern(
             regexp = "CONFIRMED|COMPLETED|CANCELLED|NO_SHOW",
-            message = "status invalido")
+            message = "status inválido")
         String status) {}

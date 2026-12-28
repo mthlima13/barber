@@ -55,7 +55,7 @@ class PrivacyApiTest extends BaseIntegrationTest {
         UUID.randomUUID().toString());
 
     assertThat(response.statusCode()).isEqualTo(400);
-    assertThat(response.body()).contains("politica de privacidade");
+    assertThat(response.body()).contains("política de privacidade");
   }
 
   @Test

@@ -58,22 +58,22 @@ public class AuthService {
     UserJpaEntity user =
         users
             .findByEmailIgnoreCase(email)
-            .orElseThrow(() -> unauthorized("Credenciais invalidas"));
+            .orElseThrow(() -> unauthorized("Credenciais inválidas"));
 
     if (!user.isActive()
         || !passwordEncoder.matches(password, user.getPasswordHash())) {
-      throw unauthorized("Credenciais invalidas");
+      throw unauthorized("Credenciais inválidas");
     }
 
     // MVP: uma barbearia; pega a primeira membership ativa do usuario.
     UUID tenantId =
         authJdbc.findActiveTenantIdOfUser(user.getId())
-            .orElseThrow(() -> unauthorized("Usuario sem acesso a barbearia"));
+            .orElseThrow(() -> unauthorized("Usuário sem acesso à barbearia"));
 
     String role =
         authJdbc
             .findRole(tenantId, user.getId())
-            .orElseThrow(() -> unauthorized("Usuario sem acesso a barbearia"));
+            .orElseThrow(() -> unauthorized("Usuário sem acesso à barbearia"));
 
     return buildLoginResponse(user, tenantId, role);
   }
@@ -95,10 +95,10 @@ public class AuthService {
 
     if (authJdbc.tenantHasManager(tenant.getId())) {
       throw new ResponseStatusException(
-          HttpStatus.CONFLICT, "A barbearia ja possui um gestor cadastrado");
+          HttpStatus.CONFLICT, "A barbearia já possui um gestor cadastrado");
     }
     if (users.existsByEmailIgnoreCase(email)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Email ja cadastrado");
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
     }
 
     UserJpaEntity user =
@@ -114,7 +114,7 @@ public class AuthService {
     UserJpaEntity user =
         users
             .findById(principal.userId())
-            .orElseThrow(() -> unauthorized("Sessao invalida"));
+            .orElseThrow(() -> unauthorized("Sessão inválida"));
     return new MeResponse(
         user.getId(), user.getName(), user.getEmail(), principal.tenantId(), principal.role());
   }

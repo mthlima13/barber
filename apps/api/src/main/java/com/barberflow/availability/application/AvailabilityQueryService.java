@@ -82,7 +82,7 @@ public class AvailabilityQueryService {
         tenants
             .findBySlug(slug)
             .orElseThrow(
-                () -> notFound("Barbearia nao encontrada: '" + slug + "'"));
+                () -> notFound("Barbearia não encontrada: '" + slug + "'"));
     return compute(tenant.getId(), tenant.getTimezone(), barberId, serviceId, date);
   }
 
@@ -97,22 +97,22 @@ public class AvailabilityQueryService {
     BarberJpaEntity barber =
         barbers
             .findByIdAndTenantId(barberId, tenantId)
-            .orElseThrow(() -> notFound("Profissional nao encontrado para esta barbearia"));
+            .orElseThrow(() -> notFound("Profissional não encontrado para esta barbearia"));
     if (!barber.isActive()) {
-      throw notFound("Profissional nao encontrado para esta barbearia");
+      throw notFound("Profissional não encontrado para esta barbearia");
     }
 
     ServiceJpaEntity service =
         services
             .findByIdAndTenantId(serviceId, tenantId)
-            .orElseThrow(() -> notFound("Servico nao encontrado para esta barbearia"));
+            .orElseThrow(() -> notFound("Serviço não encontrado para esta barbearia"));
     if (!service.isActive()) {
-      throw notFound("Servico nao encontrado para esta barbearia");
+      throw notFound("Serviço não encontrado para esta barbearia");
     }
 
     if (!availabilityJdbc.serviceEnabled(tenantId, barberId, serviceId)) {
       throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Servico nao habilitado para este profissional");
+          HttpStatus.BAD_REQUEST, "Serviço não habilitado para este profissional");
     }
 
     ZoneId zone = ZoneId.of(timezone);

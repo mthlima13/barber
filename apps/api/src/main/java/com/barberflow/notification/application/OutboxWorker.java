@@ -165,7 +165,7 @@ public class OutboxWorker {
           .findById(UUID.fromString(entryId.toString()))
           .filter(entry -> !"WAITING".equals(entry.getStatus())
               && !"OFFERED".equals(entry.getStatus()))
-          .map(entry -> "Inscricao fora da fila (" + entry.getStatus()
+          .map(entry -> "Inscrição fora da fila (" + entry.getStatus()
               + "); oferta suprimida")
           .orElse(null);
     }
@@ -183,7 +183,7 @@ public class OutboxWorker {
           tenants
               .findById(event.getTenantId())
               .orElseThrow(
-                  () -> new IllegalStateException("Tenant do evento nao existe"));
+                  () -> new IllegalStateException("Tenant do evento não existe"));
       String phone = tenant.getManagerPhone();
       if (phone == null || phone.isBlank()) {
         throw new IllegalStateException("Gestor sem telefone configurado");
@@ -198,7 +198,7 @@ public class OutboxWorker {
         customers
             .findById(UUID.fromString(customerId.toString()))
             .orElseThrow(
-                () -> new IllegalStateException("Cliente nao encontrado: " + customerId));
+                () -> new IllegalStateException("Cliente não encontrado: " + customerId));
     return customer.getPhoneE164();
   }
 
@@ -207,7 +207,7 @@ public class OutboxWorker {
     var tenant =
         tenants
             .findById(event.getTenantId())
-            .orElseThrow(() -> new IllegalStateException("Tenant do evento nao existe"));
+            .orElseThrow(() -> new IllegalStateException("Tenant do evento não existe"));
     Object customerId = payload.get("customerId");
     String name = "";
     if (customerId != null) {
@@ -229,7 +229,7 @@ public class OutboxWorker {
     try {
       return mapper.readValue(event.getPayloadJson(), Map.class);
     } catch (RuntimeException e) {
-      throw new IllegalStateException("Payload invalido do evento " + event.getId(), e);
+      throw new IllegalStateException("Payload inválido do evento " + event.getId(), e);
     }
   }
 

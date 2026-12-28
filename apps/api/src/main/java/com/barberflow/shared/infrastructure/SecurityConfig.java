@@ -126,10 +126,11 @@ public class SecurityConfig {
                     (request, response, ex) -> {
                       response.setStatus(HttpStatus.UNAUTHORIZED.value());
                       response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+                      response.setCharacterEncoding(StandardCharsets.UTF_8.name());
                       response
                           .getWriter()
                           .write(
-                              "{\"title\":\"Nao autenticado\",\"status\":401,"
+                              "{\"title\":\"Não autenticado\",\"status\":401,"
                                   + "\"detail\":\"Envie o header Authorization: Bearer <token>\"}");
                     }))
         .addFilterBefore(

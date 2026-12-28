@@ -25,6 +25,6 @@ public class TenantService {
       return principal.tenantId();
     }
     throw new ResponseStatusException(
-        HttpStatus.UNAUTHORIZED, "Sessao sem tenant: faca login na barbearia");
+        HttpStatus.UNAUTHORIZED, "Sessão sem barbearia: faça login novamente");
   }
 }

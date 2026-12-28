@@ -102,27 +102,27 @@ public class WaitlistService {
         tenants
             .findBySlug(request.slug())
             .orElseThrow(
-                () -> notFound("Barbearia nao encontrada: '" + request.slug() + "'"));
+                () -> notFound("Barbearia não encontrada: '" + request.slug() + "'"));
 
     BarberJpaEntity barber =
         barbers
             .findByIdAndTenantId(request.barberId(), tenant.getId())
-            .orElseThrow(() -> notFound("Profissional nao encontrado para esta barbearia"));
+            .orElseThrow(() -> notFound("Profissional não encontrado para esta barbearia"));
     ServiceJpaEntity service =
         services
             .findByIdAndTenantId(request.serviceId(), tenant.getId())
-            .orElseThrow(() -> notFound("Servico nao encontrado para esta barbearia"));
+            .orElseThrow(() -> notFound("Serviço não encontrado para esta barbearia"));
     if (!barber.isActive() || !service.isActive()) {
-      throw notFound("Profissional ou servico indisponivel nesta barbearia");
+      throw notFound("Profissional ou serviço indisponível nesta barbearia");
     }
 
     if (request.startsAt().isBefore(Instant.now())) {
-      throw badRequest("Horario da inscricao ja passou");
+      throw badRequest("Horário da inscrição já passou");
     }
     // LGPD (spec, linha 223): inscricao na lista de espera tambem coleta
     // dados pessoais — exige aceite da politica de privacidade.
     if (!request.customer().consented()) {
-      throw badRequest("E necessario aceitar a politica de privacidade");
+      throw badRequest("É necessário aceitar a política de privacidade");
     }
     Instant endsAt = request.startsAt().plus(Duration.ofMinutes(service.getDurationMinutes()));
     slotValidator.validateWindow(tenant, barber.getId(), request.startsAt(), endsAt);
@@ -144,7 +144,7 @@ public class WaitlistService {
         barber.getId(),
         request.startsAt(),
         List.of("WAITING", "OFFERED"))) {
-      throw conflict("Cliente ja esta na lista de espera para este horario");
+      throw conflict("Cliente já está na lista de espera para este horário");
     }
 
     WaitlistEntryJpaEntity saved =
@@ -204,7 +204,7 @@ public class WaitlistService {
     }
 
     TenantJpaEntity tenant =
-        tenants.findById(tenantId).orElseThrow(() -> notFound("Barbearia nao encontrada"));
+        tenants.findById(tenantId).orElseThrow(() -> notFound("Barbearia não encontrada"));
     for (WaitlistEntryJpaEntity entry :
         entries.findByTenantIdAndStatusOrderByUpdatedAtAsc(tenantId, "WAITING")) {
       try {
@@ -268,7 +268,7 @@ public class WaitlistService {
             .forEach(SlotOfferJpaEntity::expirar);
         entry.cancelar();
       }
-      case "FULFILLED" -> throw conflict("Inscricao ja foi transformada em reserva");
+      case "FULFILLED" -> throw conflict("Inscrição já foi transformada em reserva");
       default -> {
         // CANCELLED: idempotente
       }
@@ -284,18 +284,18 @@ public class WaitlistService {
   @Transactional
   public AppointmentResponse accept(String token) {
     if (token == null || token.isBlank()) {
-      throw notFound("Oferta nao encontrada");
+      throw notFound("Oferta não encontrada");
     }
     SlotOfferJpaEntity offer =
         offers
             .findByTokenHash(sha256(token))
-            .orElseThrow(() -> notFound("Oferta nao encontrada"));
+            .orElseThrow(() -> notFound("Oferta não encontrada"));
     WaitlistEntryJpaEntity entry =
         entries
             .findById(offer.getWaitlistEntryId())
-            .orElseThrow(() -> notFound("Oferta nao encontrada"));
+            .orElseThrow(() -> notFound("Oferta não encontrada"));
     TenantJpaEntity tenant =
-        tenants.findById(offer.getTenantId()).orElseThrow(() -> notFound("Barbearia nao encontrada"));
+        tenants.findById(offer.getTenantId()).orElseThrow(() -> notFound("Barbearia não encontrada"));
 
     if (!"PENDING".equals(offer.getStatus())
         || !"OFFERED".equals(entry.getStatus())
@@ -303,13 +303,13 @@ public class WaitlistService {
         || offer.getStartsAt().isBefore(Instant.now())) {
       // Transacao propria: o rollback do aceite nao pode desfazer a expiracao.
       expiry.expirarOfertaVoltarFila(offer.getId(), entry.getId());
-      throw conflict("Oferta expirada ou indisponivel");
+      throw conflict("Oferta expirada ou indisponível");
     }
 
     ServiceJpaEntity service =
         services
             .findByIdAndTenantId(entry.getServiceId(), entry.getTenantId())
-            .orElseThrow(() -> notFound("Servico nao encontrado para esta barbearia"));
+            .orElseThrow(() -> notFound("Serviço não encontrado para esta barbearia"));
 
     try {
       slotValidator.validateFree(
@@ -324,7 +324,7 @@ public class WaitlistService {
     } catch (AppointmentConflictException | ResponseStatusException e) {
       // Alguem ocupou/bloqueou enquanto a oferta estava aberta.
       expiry.expirarOfertaVoltarFila(offer.getId(), entry.getId());
-      throw conflict("Horario nao esta mais disponivel");
+      throw conflict("Horário não está mais disponível");
     }
 
     AppointmentJpaEntity saved =
@@ -390,15 +390,15 @@ public class WaitlistService {
 
   private WaitlistEntryJpaEntity loadOwnedEntry(AuthPrincipal principal, UUID entryId) {
     if (principal == null || !"CUSTOMER".equals(principal.role())) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Token de gerenciamento necessario");
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Token de gerenciamento necessário");
     }
     if (!principal.userId().equals(entryId)) {
       // Nao revela inscricoes de terceiros
-      throw notFound("Inscricao nao encontrada");
+      throw notFound("Inscrição não encontrada");
     }
     return entries
         .findByIdAndTenantId(entryId, principal.tenantId())
-        .orElseThrow(() -> notFound("Inscricao nao encontrada"));
+        .orElseThrow(() -> notFound("Inscrição não encontrada"));
   }
 
   private String manageToken(AppointmentJpaEntity entity) {

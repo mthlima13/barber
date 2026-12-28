@@ -1,6 +1,7 @@
 package com.barberflow.waitlist.api;
 
 import com.barberflow.appointment.api.CustomerInput;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
@@ -16,4 +17,4 @@ public record CreateWaitlistRequest(
     @NotNull UUID barberId,
     @NotNull UUID serviceId,
     @NotNull Instant startsAt,
-    @NotNull CustomerInput customer) {}
+    @NotNull @Valid CustomerInput customer) {}

@@ -93,7 +93,7 @@ public class PrivacyService {
         appointments
             .findByIdAndTenantId(appointmentId, tenantId)
             .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva nao encontrada"));
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva não encontrada"));
     CustomerJpaEntity customer = customerOf(appointmentId, tenantId);
 
     List<PrivacyReportResponse.AppointmentSummary> reservationList =
@@ -129,20 +129,20 @@ public class PrivacyService {
         appointments
             .findByIdAndTenantId(appointmentId, tenantId)
             .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva nao encontrada"));
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva não encontrada"));
     return customers
         .findById(appointment.getCustomerId())
         .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente nao encontrado"));
+            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
   }
 
   private void requireOwner(AuthPrincipal principal, UUID appointmentId) {
     if (principal == null || !"CUSTOMER".equals(principal.role())) {
       throw new ResponseStatusException(
-          HttpStatus.FORBIDDEN, "Token de gerenciamento necessario");
+          HttpStatus.FORBIDDEN, "Token de gerenciamento necessário");
     }
     if (!principal.userId().equals(appointmentId)) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva nao encontrada");
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva não encontrada");
     }
   }
 

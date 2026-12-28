@@ -49,21 +49,21 @@ public class BarberCredentialsService {
             .findByIdAndTenantId(barberId, tenantId)
             .orElseThrow(
                 () -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Profissional nao encontrado para esta barbearia"));
+                    HttpStatus.NOT_FOUND, "Profissional não encontrado para esta barbearia"));
 
     if (barber.getUserId() != null) {
       throw new ResponseStatusException(
-          HttpStatus.CONFLICT, "Profissional ja possui conta de acesso");
+          HttpStatus.CONFLICT, "Profissional já possui conta de acesso");
     }
     if (email == null || email.isBlank() || !email.contains("@")) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email invalido");
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail inválido");
     }
     if (password == null || password.length() < 8) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Senha precisa ter pelo menos 8 caracteres");
     }
     if (users.existsByEmailIgnoreCase(email)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Email ja cadastrado");
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
     }
 
     // Flush necessario: o INSERT da membership via JDBC roda fora do

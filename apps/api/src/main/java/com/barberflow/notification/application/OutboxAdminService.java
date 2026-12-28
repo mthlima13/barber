@@ -43,11 +43,11 @@ public class OutboxAdminService {
             .orElseThrow(
                 () ->
                     new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Notificacao nao encontrada para esta barbearia"));
+                        HttpStatus.NOT_FOUND, "Notificação não encontrada para esta barbearia"));
     if (!STATUS_FAILED.equals(event.getStatus())) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT,
-          "Apenas notificacoes com falha (FAILED) podem ser reenviadas; status atual: "
+          "Apenas notificações com falha (FAILED) podem ser reenviadas; status atual: "
               + event.getStatus());
     }
     event.reenfileirar();

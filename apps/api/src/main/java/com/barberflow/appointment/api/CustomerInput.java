@@ -13,6 +13,6 @@ import jakarta.validation.constraints.Size;
 public record CustomerInput(
     @NotBlank @Size(max = 120) String name,
     @NotBlank
-        @Pattern(regexp = "^\\+[1-9]\\d{7,14}$", message = "telefone deve estar em formato E.164")
+        @Pattern(regexp = "^\\+[1-9]\\d{7,14}$", message = "Telefone deve estar no formato E.164")
         String phone,
     @NotNull boolean consented) {}

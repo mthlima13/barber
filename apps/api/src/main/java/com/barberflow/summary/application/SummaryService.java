@@ -57,7 +57,7 @@ public class SummaryService {
         tenants
             .findById(tenantId)
             .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Barbearia nao encontrada"));
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Barbearia não encontrada"));
     ZoneId zone = ZoneId.of(tenant.getTimezone());
     LocalDate effective = date != null ? date : LocalDate.now(zone);
     Instant dayStart = effective.atStartOfDay(zone).toInstant();

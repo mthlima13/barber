@@ -50,7 +50,7 @@ public class BarberAppService {
     UUID tenantId = tenants.requireCurrentTenantId();
     if (request.userId() != null && !staffJdbc.userExists(request.userId())) {
       throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Usuario vinculado nao existe: " + request.userId());
+          HttpStatus.BAD_REQUEST, "Usuário vinculado não existe: " + request.userId());
     }
     BarberJpaEntity entity =
         BarberJpaEntity.novo(tenantId, request.userId(), request.displayName());
@@ -112,7 +112,7 @@ public class BarberAppService {
                   () ->
                       new ResponseStatusException(
                           HttpStatus.BAD_REQUEST,
-                          "Servico invalido para este tenant: " + serviceId));
+                          "Serviço inválido para esta barbearia: " + serviceId));
       result.add(ServiceResponse.from(entity));
     }
 
@@ -127,6 +127,6 @@ public class BarberAppService {
         .orElseThrow(
             () ->
                 new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Barbeiro nao encontrado para este tenant"));
+                    HttpStatus.NOT_FOUND, "Profissional não encontrado para esta barbearia"));
   }
 }

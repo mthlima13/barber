@@ -73,7 +73,7 @@ public class WhatsAppWebhookController {
           .contentType(MediaType.TEXT_PLAIN)
           .body(hubChallenge);
     }
-    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verificacao do webhook recusada");
+    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verificação do webhook recusada");
   }
 
   /** Eventos da Meta: status de entrega e mensagens recebidas. */
@@ -118,7 +118,7 @@ public class WhatsAppWebhookController {
     if (appSecret == null || appSecret.isBlank()) {
       // Sem segredo configurado, nao ha como validar: rejeita (fail-closed)
       throw new ResponseStatusException(
-          HttpStatus.UNAUTHORIZED, "Assinatura do webhook nao configurada");
+          HttpStatus.UNAUTHORIZED, "Assinatura do webhook não configurada");
     }
     if (signature == null || !signature.startsWith("sha256=")) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Assinatura ausente");
@@ -129,7 +129,7 @@ public class WhatsAppWebhookController {
     if (!MessageDigest.isEqual(
         expected.getBytes(StandardCharsets.UTF_8),
         signature.getBytes(StandardCharsets.UTF_8))) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Assinatura invalida");
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Assinatura inválida");
     }
   }
 

@@ -92,6 +92,18 @@ class AppointmentApiTest extends BaseIntegrationTest {
   }
 
   @org.junit.jupiter.api.Test
+  void invalidPhoneIsRejectedByNestedValidation() throws Exception {
+    String invalidBody = body("10:00").replace(PHONE, "11999999999");
+    var response = callWithHeader(
+        "POST", "/api/v1/public/appointments", invalidBody, UUID.randomUUID().toString());
+
+    assertThat(response.statusCode()).isEqualTo(400);
+    assertThat(response.headers().firstValue("Content-Type").orElse(""))
+        .contains("application/problem+json");
+    assertThat(response.body()).contains("Telefone deve estar no formato E.164");
+  }
+
+  @org.junit.jupiter.api.Test
   void overlappingReservationReturns409WithAlternatives() throws Exception {
     var first = book("10:00");
     assertThat(first.statusCode()).isEqualTo(201);

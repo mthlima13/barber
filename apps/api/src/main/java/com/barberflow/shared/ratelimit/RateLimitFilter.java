@@ -48,7 +48,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
   private final int publicWritePerMinute;
   private final int authPerMinute;
 
-  /** IP -> categoria -> janela (timestamps de requisicoes aceitas). */
+  /** IP -> categoria -> janela (timestamps de requisições aceitas). */
   private final ConcurrentHashMap<String, Deque<Long>> windows = new ConcurrentHashMap<>();
 
   public RateLimitFilter(int publicReadPerMinute, int publicWritePerMinute, int authPerMinute) {
@@ -132,10 +132,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
         .getWriter()
         .write(
             "{\"type\":\"https://barberflow.dev/errors/rate-limit\","
-                + "\"title\":\"Muitas requisicoes\","
+                + "\"title\":\"Muitas requisições\","
                 + "\"status\":429,"
                 + "\"detail\":\"Limite de "
                 + limitOf(category)
-                + " requisicoes por minuto excedido. Tente novamente em instantes.\"}");
+                + " requisições por minuto excedido. Tente novamente em instantes.\"}");
   }
 }

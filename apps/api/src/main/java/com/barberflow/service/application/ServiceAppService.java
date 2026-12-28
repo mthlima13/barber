@@ -77,6 +77,6 @@ public class ServiceAppService {
         .orElseThrow(
             () ->
                 new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Servico nao encontrado para este tenant"));
+                    HttpStatus.NOT_FOUND, "Serviço não encontrado para esta barbearia"));
   }
 }

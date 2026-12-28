@@ -61,7 +61,7 @@ public class SlotValidator {
     LocalTime startLocal = startsAt.atZone(zone).toLocalTime();
     LocalTime endLocal = endsAt.atZone(zone).toLocalTime();
     if (endLocal.isBefore(startLocal) || endLocal.equals(startLocal)) {
-      throw badRequest("Reserva nao pode atravessar a meia-noite");
+      throw badRequest("Reserva não pode atravessar a meia-noite");
     }
 
     LocalDate date = startsAt.atZone(zone).toLocalDate();
@@ -73,7 +73,7 @@ public class SlotValidator {
             .anyMatch(w -> w.getStartLocal().compareTo(startLocal) <= 0
                 && endLocal.compareTo(w.getEndLocal()) <= 0);
     if (!inside) {
-      throw badRequest("Horario fora do expediente do profissional");
+      throw badRequest("Horário fora do expediente do profissional");
     }
   }
 
@@ -136,7 +136,7 @@ public class SlotValidator {
     for (long[] interval : busy) {
       if (interval[0] < endsAt.toEpochMilli() && startsAt.toEpochMilli() < interval[1]) {
         throw new AppointmentConflictException(
-            "Horario indisponivel para este profissional",
+            "Horário indisponível para este profissional",
             alternatives(tenant.getId(), tenant.getTimezone(), barberId, serviceId, date));
       }
     }

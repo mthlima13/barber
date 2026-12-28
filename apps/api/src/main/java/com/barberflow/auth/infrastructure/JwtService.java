@@ -80,14 +80,14 @@ public class JwtService {
     String expected = hmac(parts[0] + "." + parts[1]);
     if (!MessageDigest.isEqual(
         expected.getBytes(StandardCharsets.US_ASCII), parts[2].getBytes(StandardCharsets.US_ASCII))) {
-      throw new IllegalArgumentException("Assinatura invalida");
+      throw new IllegalArgumentException("Assinatura inválida");
     }
 
     Map<String, Object> claims;
     try {
       claims = mapper.readValue(fromB64(parts[1]), Map.class);
     } catch (Exception e) {
-      throw new IllegalArgumentException("Payload invalido");
+      throw new IllegalArgumentException("Payload inválido");
     }
 
     long exp = ((Number) claims.get("exp")).longValue();

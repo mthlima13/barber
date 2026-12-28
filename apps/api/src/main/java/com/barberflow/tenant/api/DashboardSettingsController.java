@@ -57,7 +57,7 @@ public class DashboardSettingsController {
     return tenants
         .findById(tenantService.requireCurrentTenantId())
         .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-            HttpStatus.NOT_FOUND, "Barbearia nao encontrada"));
+            HttpStatus.NOT_FOUND, "Barbearia não encontrada"));
   }
 
   /** Estado atual das notificacoes ao gestor. */
@@ -70,6 +70,6 @@ public class DashboardSettingsController {
 
   /** WhatsApp em E.164 ou null para desligar. */
   public record UpdateSettingsRequest(
-      @Pattern(regexp = "^\\+[1-9]\\d{7,14}$", message = "telefone deve estar em formato E.164")
+      @Pattern(regexp = "^\\+[1-9]\\d{7,14}$", message = "Telefone deve estar no formato E.164")
           String managerPhone) {}
 }
