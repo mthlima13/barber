@@ -54,6 +54,7 @@ export default function BookingPage() {
   const [waitlistTime, setWaitlistTime] = useState("");
   const [waitlistBusy, setWaitlistBusy] = useState(false);
   const [waitlistDone, setWaitlistDone] = useState(false);
+  const [waitlistLink, setWaitlistLink] = useState<string | null>(null);
   const [waitlistError, setWaitlistError] = useState<string | null>(null);
   const [booked, setBooked] = useState<{
     id: string;
@@ -102,6 +103,7 @@ export default function BookingPage() {
     setSlotStart(null);
     setWaitlistTime("");
     setWaitlistDone(false);
+    setWaitlistLink(null);
     setWaitlistError(null);
   }, [serviceId, barberId, date]);
 
@@ -157,11 +159,18 @@ export default function BookingPage() {
     setWaitlistBusy(true);
     setWaitlistError(null);
     try {
-      await joinWaitlist(slug, barberId, serviceId, startsAt, {
+      const created = await joinWaitlist(slug, barberId, serviceId, startsAt, {
         name: trimmedName,
         phone: e164,
         consented: true,
       });
+      // Link seguro da inscricao (token de gestao): por ele o cliente
+      // acompanha a fila e confirma a oferta quando uma vaga abrir.
+      setWaitlistLink(
+        created.manageToken
+          ? `/fila/${created.id}?t=${created.manageToken}`
+          : null,
+      );
       setWaitlistDone(true);
     } catch (e) {
       // 409 = ja inscrito para este horario (cliente re-tentando)
@@ -389,10 +398,26 @@ export default function BookingPage() {
               Sem horarios livres nesta data.
             </p>
             {waitlistDone ? (
-              <p className="mt-2 text-sm text-green-800">
-                Pronto! Vamos te avisar pelo WhatsApp se uma vaga abrir
-                {waitlistTime ? ` as ${waitlistTime}` : ""}.
-              </p>
+              <div className="mt-2">
+                <p className="text-sm text-green-800">
+                  Pronto! Vamos te avisar pelo WhatsApp se uma vaga abrir
+                  {waitlistTime ? ` as ${waitlistTime}` : ""}.
+                </p>
+                {waitlistLink && (
+                  <>
+                    <Link
+                      href={waitlistLink}
+                      className="mt-2 block rounded-lg bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-700"
+                    >
+                      Acompanhar minha inscricao
+                    </Link>
+                    <p className="mt-1.5 text-xs text-amber-900">
+                      Guarde este link seguro: e por ele que voce confirma a
+                      vaga quando ela abrir.
+                    </p>
+                  </>
+                )}
+              </div>
             ) : (
               <form className="mt-2 grid gap-2" onSubmit={submitWaitlist}>
                 <p className="text-xs text-amber-800">

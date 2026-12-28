@@ -221,6 +221,43 @@ export function acceptOffer(token: string) {
   return request<Appointment>("POST", `/api/v1/customer/offers/${token}/accept`);
 }
 
+/** Inscricao na lista de espera vista pelo proprio cliente (link seguro). */
+export type CustomerWaitlistEntry = {
+  id: string;
+  tenantId: string;
+  barberId: string;
+  serviceId: string;
+  startsAt: string;
+  endsAt: string;
+  status: string;
+  expiresAt: string | null;
+  offer: {
+    offerId: string;
+    startsAt: string;
+    endsAt: string;
+    expiresAt: string | null;
+    acceptToken: string;
+  } | null;
+  manageToken: string | null;
+};
+
+export function getWaitlistEntry(entryId: string, token: string) {
+  return request<CustomerWaitlistEntry>(
+    "GET",
+    `/api/v1/customer/waitlist/${entryId}`,
+    { token },
+  );
+}
+
+/** Sai da lista de espera (token de gestao da propria inscricao). */
+export function leaveWaitlist(entryId: string, token: string) {
+  return request<CustomerWaitlistEntry>(
+    "DELETE",
+    `/api/v1/customer/waitlist/${entryId}`,
+    { token },
+  );
+}
+
 // ------------------------------------------------------------------ gestor
 
 export type Me = {
