@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "BarberFlow — Agendamento online",
   description:
-    "Agende seu horario na barbearia: escolha servico, profissional e horario em poucos cliques.",
+    "Agende seu horário na barbearia: escolha serviço, profissional e horário em poucos cliques.",
 };
 
 export default function RootLayout({

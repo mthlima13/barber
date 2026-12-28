@@ -39,7 +39,7 @@ const ACTIONS: Record<string, { status: string; label: string; style: string }[]
     ],
     CONFIRMED: [
       { status: "COMPLETED", label: "Concluir", style: "bg-emerald-600 hover:bg-emerald-500 text-white" },
-      { status: "NO_SHOW", label: "Nao compareceu", style: "border border-zinc-700 text-zinc-300 hover:bg-zinc-800" },
+      { status: "NO_SHOW", label: "Não compareceu", style: "border border-zinc-700 text-zinc-300 hover:bg-zinc-800" },
       { status: "CANCELLED", label: "Cancelar", style: "border border-red-900 text-red-400 hover:bg-red-950/60" },
     ],
   };
@@ -243,7 +243,7 @@ export default function AgendaPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold tracking-tight">Agenda</h1>
-      <p className="mt-1 text-sm text-zinc-500">Gerir reservas e horarios</p>
+      <p className="mt-1 text-sm text-zinc-500">Gerir reservas e horários</p>
 
       {error && (
         <p
@@ -291,7 +291,7 @@ export default function AgendaPage() {
         </button>
         <button
           type="button"
-          aria-label="Proxima semana"
+          aria-label="Próxima semana"
           className="rounded-lg border border-zinc-700 p-2 text-zinc-300 hover:bg-zinc-800"
           onClick={() =>
             setWeekAnchor(toDateString(addDays(parseDate(weekAnchor), 7)))
@@ -382,7 +382,7 @@ export default function AgendaPage() {
                         barberById.get(item.barberId)?.displayName ?? ""
                       }
                       serviceName={(item) =>
-                        serviceById.get(item.serviceId)?.name ?? "Servico"
+                        serviceById.get(item.serviceId)?.name ?? "Serviço"
                       }
                       openMenuId={openMenuId}
                       onToggleMenu={(id) =>
@@ -400,7 +400,7 @@ export default function AgendaPage() {
       )}
 
       <p className="mt-3 text-xs text-zinc-600">
-        Resumo do dia e notificacoes ficam no{" "}
+        Resumo do dia e notificações ficam no{" "}
         <Link href="/gestor/dashboard" className="text-amber-400 hover:text-amber-300">
           Dashboard
         </Link>
@@ -464,7 +464,7 @@ function DayColumn({
   busyId: string | null;
   onAction: (item: Appointment, status: string) => void;
 }) {
-  /** Cartao sobrepoe o slot? (esconde o "+ Nova Marcacao") */
+  /** Cartao sobrepoe o slot? (esconde o "+ Nova Marcação") */
   function overlaps(startMin: number, endMin: number): boolean {
     return items.some((item) => {
       const start = Math.max(minutesOfDay(item.startsAt), DAY_START_MIN);
@@ -478,7 +478,7 @@ function DayColumn({
       className="relative flex-1 border-l border-zinc-800"
       style={{ height: ROWS * ROW_H }}
     >
-      {/* Linhas de slot (fundo + "+ Nova Marcacao" nos livres) */}
+      {/* Linhas de slot (fundo + "+ Nova Marcação" nos livres) */}
       {Array.from({ length: ROWS }, (_, slot) => {
         const startMin = DAY_START_MIN + slot * SLOT;
         return (
@@ -491,9 +491,9 @@ function DayColumn({
               <Link
                 href={`/b/${DEFAULT_SLUG}`}
                 className="absolute inset-x-1 top-1 text-center text-[11px] text-amber-500/60 hover:text-amber-300"
-                title="Abrir pagina publica de reserva"
+                title="Abrir página pública de reserva"
               >
-                + Nova Marcacao
+                + Nova Marcação
               </Link>
             )}
           </div>

@@ -22,7 +22,7 @@ const TZ = "America/Sao_Paulo";
 
 const STATUS_LABEL: Record<string, string> = {
   WAITING: "Aguardando vaga",
-  OFFERED: "Vaga disponivel!",
+  OFFERED: "Vaga disponível!",
   FULFILLED: "Virou reserva",
   CANCELLED: "Cancelada",
   EXPIRED: "Oferta expirada",
@@ -61,7 +61,7 @@ export default function WaitlistPage() {
 function Loading() {
   return (
     <main className="mx-auto max-w-lg p-6">
-      <p className="text-sm text-slate-500">Carregando inscricao...</p>
+      <p className="text-sm text-slate-500">Carregando inscrição...</p>
     </main>
   );
 }
@@ -83,7 +83,7 @@ function WaitlistContent() {
 
   const load = useCallback(async () => {
     if (!token) {
-      setError("Link invalido: token de acompanhamento ausente");
+      setError("Link inválido: token de acompanhamento ausente");
       return;
     }
     try {
@@ -99,7 +99,7 @@ function WaitlistContent() {
       setError(
         e instanceof ApiError
           ? e.message
-          : "Nao foi possivel carregar a inscricao",
+          : "Não foi possível carregar a inscrição",
       );
     }
   }, [entryId, token]);
@@ -140,7 +140,7 @@ function WaitlistContent() {
       setAccepted(appointment);
     } catch (e) {
       setError(
-        e instanceof ApiError ? e.message : "Nao foi possivel aceitar a oferta",
+        e instanceof ApiError ? e.message : "Não foi possível aceitar a oferta",
       );
       // Oferta expirada/indisponivel: recarrega o estado real da inscricao
       void getWaitlistEntry(entryId, token)
@@ -154,7 +154,7 @@ function WaitlistContent() {
   async function onLeave() {
     if (
       !window.confirm(
-        "Sair da lista de espera? Voce deixa de ser avisado quando abrir uma vaga.",
+        "Sair da lista de espera? Você deixa de ser avisado quando abrir uma vaga.",
       )
     ) {
       return;
@@ -165,7 +165,7 @@ function WaitlistContent() {
     try {
       const updated = await leaveWaitlist(entryId, token);
       setEntry(updated);
-      setMessage("Voce saiu da lista de espera.");
+      setMessage("Você saiu da lista de espera.");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Erro ao sair da lista");
     } finally {
@@ -198,14 +198,14 @@ function WaitlistContent() {
         <div className="rounded-lg bg-white p-6 shadow">
           <h1 className="text-xl font-bold text-green-700">Vaga confirmada!</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Sua inscricao virou uma reserva (status pendente de confirmacao
+            Sua inscrição virou uma reserva (status pendente de confirmação
             pela barbearia).
           </p>
           <dl className="mt-4 space-y-1 text-sm">
             <div className="flex gap-2">
               <dt className="font-semibold">Quando:</dt>
               <dd>
-                {fullDate(accepted.startsAt, TZ)} as{" "}
+                {fullDate(accepted.startsAt, TZ)} às{" "}
                 {slotTime(accepted.startsAt, TZ)}
               </dd>
             </div>
@@ -223,7 +223,7 @@ function WaitlistContent() {
             </Link>
           )}
           <p className="mt-3 text-xs text-slate-500">
-            Guarde este link: e por ele que voce cancela ou remarca sem conta.
+            Guarde este link: é por ele que você cancela ou remarca sem conta.
           </p>
         </div>
       </main>
@@ -243,7 +243,7 @@ function WaitlistContent() {
     <main className="mx-auto max-w-lg p-6">
       <div className="rounded-lg bg-white p-6 shadow">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">Minha inscricao</h1>
+          <h1 className="text-xl font-bold">Minha inscrição</h1>
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
               STATUS_BADGE[entry.status] ?? "bg-slate-100 text-slate-700"
@@ -258,17 +258,17 @@ function WaitlistContent() {
 
         <dl className="mt-4 grid gap-1 text-sm">
           <div className="flex gap-2">
-            <dt className="font-semibold">Servico:</dt>
-            <dd>{service?.name ?? "Servico"}</dd>
+            <dt className="font-semibold">Serviço:</dt>
+            <dd>{service?.name ?? "Serviço"}</dd>
           </div>
           <div className="flex gap-2">
             <dt className="font-semibold">Profissional:</dt>
             <dd>{barber?.displayName ?? "Profissional"}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="font-semibold">Horario desejado:</dt>
+            <dt className="font-semibold">Horário desejado:</dt>
             <dd>
-              {fullDate(entry.startsAt, TZ)} as {slotTime(entry.startsAt, TZ)}{" "}
+              {fullDate(entry.startsAt, TZ)} às {slotTime(entry.startsAt, TZ)}{" "}
               - {slotTime(entry.endsAt, TZ)}
             </dd>
           </div>
@@ -295,12 +295,12 @@ function WaitlistContent() {
               {slotTime(offer.endsAt, TZ)}!
             </p>
             <p className="mt-1 text-sm text-green-900">
-              A vaga fica reservada para voce ate{" "}
+              A vaga fica reservada para você até{" "}
               {offer.expiresAt ? slotTime(offer.expiresAt, TZ) : "o prazo"} (
               <span className="font-semibold tabular-nums">
                 {remainingMs !== null ? formatRemaining(remainingMs) : ""}
               </span>
-              ). Depois disso ela passa para o proximo da fila.
+              ). Depois disso ela passa para o próximo da fila.
             </p>
             <button
               type="button"
@@ -316,34 +316,34 @@ function WaitlistContent() {
         {(entry.status === "OFFERED" && (!offer || offerExpired)) && (
           <p className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">
             A oferta expirou. Se ainda houver vaga, ela volta a ser oferecida
-            em instantes — esta pagina se atualiza sozinha.
+            em instantes — esta página se atualiza sozinha.
           </p>
         )}
 
         {entry.status === "WAITING" && (
           <p className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
-            Voce esta na fila. Assim que um horario abrir, voce recebe uma
-            oferta com 5 minutos para confirmar. Esta pagina se atualiza
-            sozinha — pode deixa-la aberta.
+            Você está na fila. Assim que um horário abrir, você recebe uma
+            oferta com 5 minutos para confirmar. Esta página se atualiza
+            sozinha — pode deixá-la aberta.
           </p>
         )}
 
         {entry.status === "FULFILLED" && (
           <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">
-            Esta inscricao ja virou uma reserva. Use o link seguro que voce
+            Esta inscrição já virou uma reserva. Use o link seguro que você
             recebeu ao confirmar para gerenciar.
           </p>
         )}
 
         {entry.status === "EXPIRED" && (
           <p className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">
-            A oferta expirou e o horario foi oferecido ao proximo da fila.
+            A oferta expirou e o horário foi oferecido ao próximo da fila.
           </p>
         )}
 
         {entry.status === "CANCELLED" && (
           <p className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">
-            Inscricao cancelada.
+            Inscrição cancelada.
           </p>
         )}
 

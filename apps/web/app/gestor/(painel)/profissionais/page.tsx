@@ -23,11 +23,11 @@ import { price } from "@/lib/format";
 const WEEKDAYS = [
   { value: 0, label: "Domingo" },
   { value: 1, label: "Segunda" },
-  { value: 2, label: "Terca" },
+  { value: 2, label: "Terça" },
   { value: 3, label: "Quarta" },
   { value: 4, label: "Quinta" },
   { value: 5, label: "Sexta" },
-  { value: 6, label: "Sabado" },
+  { value: 6, label: "Sábado" },
 ];
 
 /** CRUD de profissionais + expediente (spec, secoes 6 e 7). */
@@ -136,8 +136,8 @@ export default function ProfissionaisPage() {
     <div>
       <h1 className="text-xl font-bold">Profissionais</h1>
       <p className="mt-1 text-xs text-zinc-500">
-        Cada profissional atende apenas os servicos vinculados a ele — vincule
-        ao menos um para liberar horarios na pagina publica.
+        Cada profissional atende apenas os serviços vinculados a ele — vincule
+        ao menos um para liberar horários na página pública.
       </p>
 
       {error && (
@@ -153,7 +153,7 @@ export default function ProfissionaisPage() {
         <input
           required
           maxLength={120}
-          placeholder="Nome exibido (ex.: Joao - Barbeiro)"
+          placeholder="Nome exibido (ex.: João - Barbeiro)"
           className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-zinc-100"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -219,7 +219,7 @@ export default function ProfissionaisPage() {
                       setServicesFor(servicesFor === barber.id ? null : barber.id)
                     }
                   >
-                    Servicos
+                    Serviços
                   </button>
                   <button
                     type="button"
@@ -349,7 +349,7 @@ function ServicesEditor({
       await putBarberServices(barberId, Array.from(selected), token);
       onDone(null);
     } catch (e) {
-      onDone(e instanceof ApiError ? e.message : "Erro ao salvar servicos");
+      onDone(e instanceof ApiError ? e.message : "Erro ao salvar serviços");
     } finally {
       setBusy(false);
     }
@@ -357,12 +357,12 @@ function ServicesEditor({
 
   return (
     <form className="mt-4 border-t border-zinc-800 pt-4" onSubmit={submit}>
-      <h3 className="text-sm font-semibold">Servicos atendidos</h3>
+      <h3 className="text-sm font-semibold">Serviços atendidos</h3>
       {selected === null ? (
         <p className="mt-2 text-sm text-zinc-400">Carregando...</p>
       ) : services.length === 0 ? (
         <p className="mt-2 text-sm text-zinc-400">
-          Nenhum servico cadastrado — crie os servicos na secao Servicos.
+          Nenhum serviço cadastrado — crie os serviços na seção Serviços.
         </p>
       ) : (
         <div className="mt-2 grid gap-1">
@@ -396,7 +396,7 @@ function ServicesEditor({
         className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
         disabled={busy || selected === null}
       >
-        {busy ? "Salvando..." : "Salvar servicos"}
+        {busy ? "Salvando..." : "Salvar serviços"}
       </button>
     </form>
   );
@@ -492,7 +492,7 @@ function HoursEditor({
                 }))
               }
             />
-            <span className="text-zinc-400">as</span>
+            <span className="text-zinc-400">às</span>
             <input
               type="time"
               className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-sm text-zinc-100"
@@ -559,7 +559,7 @@ function CredentialsEditor({
       <input
         required
         type="email"
-        placeholder="email do profissional"
+        placeholder="e-mail do profissional"
         className="w-56 rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-zinc-100"
         value={email}
         onChange={(e) => setEmail(e.target.value)}

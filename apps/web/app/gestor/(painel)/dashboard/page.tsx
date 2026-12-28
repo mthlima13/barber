@@ -74,7 +74,7 @@ export default function DashboardPage() {
     [barbers],
   );
 
-  /** Proximas reservas de hoje (nao canceladas), em ordem de horario. */
+  /** Próximas reservas de hoje (nao canceladas), em ordem de horario. */
   const upcoming = useMemo(() => {
     const now = Date.now();
     return (today ?? [])
@@ -126,9 +126,9 @@ export default function DashboardPage() {
               accent
             />
             <StatCard
-              label="Previsao do dia"
+              label="Previsão do dia"
               value={price(summary.appointments.expectedRevenueCents)}
-              hint="pendentes + confirmadas + concluidas"
+              hint="pendentes + confirmadas + concluídas"
             />
             <StatCard
               label="Fila de espera"
@@ -138,7 +138,7 @@ export default function DashboardPage() {
             <StatCard
               label="Concluidas"
               value={String(summary.appointments.completed)}
-              hint={`${summary.appointments.noShow} nao compareceu`}
+              hint={`${summary.appointments.noShow} não compareceu`}
             />
             <StatCard
               label="Outbox"
@@ -153,11 +153,11 @@ export default function DashboardPage() {
           </div>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            {/* Proximas reservas */}
+            {/* Próximas reservas */}
             <section className="rounded-xl border border-zinc-800 bg-[#0e0e0e] p-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-zinc-200">
-                  Proximas reservas
+                  Próximas reservas
                 </h2>
                 <Link
                   href="/gestor"
@@ -185,7 +185,7 @@ export default function DashboardPage() {
                           {item.customerName ?? "Cliente"}
                         </span>
                         <span className="block truncate text-xs text-zinc-500">
-                          {serviceById.get(item.serviceId)?.name ?? "Servico"}
+                          {serviceById.get(item.serviceId)?.name ?? "Serviço"}
                           {" · "}
                           {barberById.get(item.barberId)?.displayName ??
                             "Profissional"}
@@ -203,13 +203,13 @@ export default function DashboardPage() {
             {/* Outbox */}
             <section className="rounded-xl border border-zinc-800 bg-[#0e0e0e] p-4">
               <h2 className="text-sm font-semibold text-zinc-200">
-                Notificacoes (outbox)
+                Notificações (outbox)
               </h2>
               {outbox === null ? (
                 <p className="mt-4 text-sm text-zinc-500">Carregando...</p>
               ) : outbox.length === 0 ? (
                 <p className="mt-4 text-sm text-zinc-500">
-                  Nenhuma notificacao ainda.
+                  Nenhuma notificação ainda.
                 </p>
               ) : (
                 <>

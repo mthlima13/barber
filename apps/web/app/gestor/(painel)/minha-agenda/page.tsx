@@ -35,7 +35,7 @@ const ACTIONS: Record<string, { status: string; label: string; style: string }[]
       },
       {
         status: "NO_SHOW",
-        label: "Nao compareceu",
+        label: "Não compareceu",
         style: "border border-zinc-700 text-zinc-300 hover:bg-zinc-800",
       },
       {
@@ -75,7 +75,7 @@ export default function MinhaAgendaPage() {
         return;
       }
       if (e instanceof ApiError && e.status === 403) {
-        setError("Esta conta nao tem perfil de profissional nesta barbearia");
+        setError("Esta conta não tem perfil de profissional nesta barbearia");
         setItems([]);
         return;
       }

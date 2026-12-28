@@ -95,8 +95,8 @@ export default function FilaPage() {
         </button>
       </div>
       <p className="mt-1 text-xs text-zinc-400">
-        Expira ofertas vencidas (5 min) e oferece horarios livres ao primeiro
-        da fila, em ordem de inscricao.
+        Expira ofertas vencidas (5 min) e oferece horários livres ao primeiro
+        da fila, em ordem de inscrição.
       </p>
 
       {error && (
@@ -121,7 +121,7 @@ export default function FilaPage() {
                 <p className="text-xs text-zinc-400">
                   {entry.customerPhone ?? "sem telefone"}
                   {" - "}
-                  {serviceById.get(entry.serviceId)?.name ?? "Servico"} -{" "}
+                  {serviceById.get(entry.serviceId)?.name ?? "Serviço"} -{" "}
                   {barberById.get(entry.barberId)?.displayName ?? "Profissional"}
                 </p>
                 <p className="text-xs text-zinc-400">

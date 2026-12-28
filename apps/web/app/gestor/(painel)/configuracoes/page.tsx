@@ -30,7 +30,7 @@ export default function ConfiguracoesPage() {
         window.location.href = "/gestor/login";
         return;
       }
-      setError(e instanceof ApiError ? e.message : "Erro ao carregar configuracoes");
+      setError(e instanceof ApiError ? e.message : "Erro ao carregar configurações");
     }
   }, [token]);
 
@@ -50,7 +50,7 @@ export default function ConfiguracoesPage() {
     if (trimmed.length > 0) {
       e164 = toE164(trimmed);
       if (!e164) {
-        setError("Telefone invalido (use DDD, ex.: 11 97000-0000)");
+        setError("Telefone inválido (use DDD, ex.: 11 97000-0000)");
         return;
       }
     }
@@ -61,11 +61,11 @@ export default function ConfiguracoesPage() {
       setPhone(saved.managerPhone ?? "");
       setMessage(
         saved.managerPhone
-          ? `Notificacoes ligadas para ${saved.managerPhone}`
-          : "Notificacoes desligadas",
+          ? `Notificações ligadas para ${saved.managerPhone}`
+          : "Notificações desligadas",
       );
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Erro ao salvar configuracoes");
+      setError(e instanceof ApiError ? e.message : "Erro ao salvar configurações");
     } finally {
       setBusy(false);
     }
@@ -73,9 +73,9 @@ export default function ConfiguracoesPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold">Configuracoes</h1>
+      <h1 className="text-xl font-bold">Configurações</h1>
       <p className="mt-1 text-sm text-zinc-400">
-        Notificacoes de negocio para o WhatsApp da barbearia (entregues com o
+        Notificações de negócio para o WhatsApp da barbearia (entregues com o
         mesmo worker da fila de mensagens; cliente continua recebendo as
         mensagens dele normalmente).
       </p>
@@ -92,7 +92,7 @@ export default function ConfiguracoesPage() {
               inputMode="tel"
             />
             <span className="mt-1 block text-xs text-zinc-400">
-              Deixe vazio para desligar as notificacoes.
+              Deixe vazio para desligar as notificações.
             </span>
           </label>
           <button
@@ -113,8 +113,8 @@ export default function ConfiguracoesPage() {
             </p>
           )}
           <p className="mt-4 text-xs text-zinc-400">
-            Voce sera avisado quando uma reserva nova entrar (inclusive pela
-            lista de espera) e quando alguem se inscrever na fila.
+            Você será avisado quando uma reserva nova entrar (inclusive pela
+            lista de espera) e quando alguém se inscrever na fila.
           </p>
         </form>
       ) : (

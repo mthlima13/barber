@@ -106,11 +106,11 @@ export function statusLabel(status: string): string {
     case "CONFIRMED":
       return "Confirmada";
     case "COMPLETED":
-      return "Concluida";
+      return "Concluída";
     case "CANCELLED":
       return "Cancelada";
     case "NO_SHOW":
-      return "Nao compareceu";
+      return "Não compareceu";
     default:
       return status;
   }

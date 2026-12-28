@@ -13,7 +13,7 @@ export default function Error({
       <p className="text-6xl font-black text-slate-300">500</p>
       <h1 className="mt-2 text-xl font-bold">Algo deu errado</h1>
       <p className="mt-2 text-sm text-slate-500">
-        Nao foi possivel carregar esta pagina. Tente de novo; se o problema
+        Não foi possível carregar esta página. Tente de novo; se o problema
         persistir, aguarde alguns minutos.
       </p>
       {error.digest && (

@@ -112,9 +112,9 @@ export default function PainelLayout({
         { href: "/gestor/dashboard", label: "Dashboard", icon: "dashboard" },
         { href: "/gestor", label: "Agenda", icon: "calendar" },
         { href: "/gestor/fila", label: "Fila de espera", icon: "bell" },
-        { href: "/gestor/servicos", label: "Servicos", icon: "scissors" },
+        { href: "/gestor/servicos", label: "Serviços", icon: "scissors" },
         { href: "/gestor/profissionais", label: "Profissionais", icon: "user" },
-        { href: "/gestor/configuracoes", label: "Configuracoes", icon: "settings" },
+        { href: "/gestor/configuracoes", label: "Configurações", icon: "settings" },
       ];
 
   const isActive = (href: string) =>

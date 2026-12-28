@@ -116,7 +116,7 @@ export default function BookingPage() {
       setSlots(availability.slots);
     } catch (e) {
       setSlots([]);
-      setError(e instanceof ApiError ? e.message : "Erro ao buscar horarios");
+      setError(e instanceof ApiError ? e.message : "Erro ao buscar horários");
     } finally {
       setAvailabilityLoading(false);
     }
@@ -142,17 +142,17 @@ export default function BookingPage() {
     }
     const e164 = toE164(phone);
     if (!e164) {
-      setWaitlistError("Telefone invalido (use DDD, ex.: 11 97000-0000)");
+      setWaitlistError("Telefone inválido (use DDD, ex.: 11 97000-0000)");
       return;
     }
     if (!consent) {
-      setWaitlistError("E necessario aceitar a politica de privacidade");
+      setWaitlistError("É necessário aceitar a política de privacidade");
       return;
     }
     const zone = barbershop?.timezone ?? "America/Sao_Paulo";
     const startsAt = zoneIso(date, waitlistTime, zone);
     if (!startsAt) {
-      setWaitlistError("Escolha o horario desejado");
+      setWaitlistError("Escolha o horário desejado");
       return;
     }
 
@@ -193,11 +193,11 @@ export default function BookingPage() {
     }
     const e164 = toE164(phone);
     if (!e164) {
-      setError("Telefone invalido (use DDD, ex.: 11 97000-0000)");
+      setError("Telefone inválido (use DDD, ex.: 11 97000-0000)");
       return;
     }
     if (!consent) {
-      setError("E necessario aceitar a politica de privacidade");
+      setError("É necessário aceitar a política de privacidade");
       return;
     }
 
@@ -223,7 +223,7 @@ export default function BookingPage() {
         manageToken: appointment.manageToken ?? "",
         startsAt: appointment.startsAt,
         status: appointment.status,
-        serviceName: selectedService?.name ?? "Servico",
+        serviceName: selectedService?.name ?? "Serviço",
         servicePriceCents: selectedService?.priceCents ?? 0,
         barberName: selectedBarber?.displayName ?? "Profissional",
       });
@@ -244,7 +244,7 @@ export default function BookingPage() {
     return (
       <main className="mx-auto max-w-lg p-6">
         <div className="rounded-lg bg-red-50 p-6 text-center text-red-700">
-          <p className="font-semibold">Nao foi possivel carregar a barbearia</p>
+          <p className="font-semibold">Não foi possível carregar a barbearia</p>
           <p className="mt-1 text-sm">{loadError}</p>
         </div>
       </main>
@@ -264,7 +264,7 @@ export default function BookingPage() {
               <dd>{fullDate(booked.startsAt, zone)}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="font-semibold">Servico:</dt>
+              <dt className="font-semibold">Serviço:</dt>
               <dd>
                 {booked.serviceName} - {price(booked.servicePriceCents)}
               </dd>
@@ -279,8 +279,8 @@ export default function BookingPage() {
             </div>
           </dl>
           <p className="mt-3 rounded-lg bg-green-50 p-3 text-xs text-green-800">
-            Voce recebe a confirmacao pelo WhatsApp e um lembrete automatico
-            24h antes do horario. Nao precisa fazer nada.
+            Você recebe a confirmação pelo WhatsApp e um lembrete automático
+            24h antes do horário. Não precisa fazer nada.
           </p>
           <Link
             href={manageUrl}
@@ -289,7 +289,7 @@ export default function BookingPage() {
             Gerenciar minha reserva
           </Link>
           <p className="mt-3 text-xs text-slate-500">
-            Guarde este link: e por ele que voce cancela ou remarca sem conta.
+            Guarde este link: é por ele que você cancela ou remarca sem conta.
           </p>
         </div>
       </main>
@@ -307,7 +307,7 @@ export default function BookingPage() {
         <h1 className="text-2xl font-bold">
           {barbershop ? barbershop.name : "Carregando..."}
         </h1>
-        <p className="text-sm text-slate-600">Agende seu horario online</p>
+        <p className="text-sm text-slate-600">Agende seu horário online</p>
       </header>
 
       {error && (
@@ -317,7 +317,7 @@ export default function BookingPage() {
       )}
 
       <section className="rounded-lg bg-white p-4 shadow">
-        <h2 className="font-semibold">1. Servico</h2>
+        <h2 className="font-semibold">1. Serviço</h2>
         <div className="mt-2 grid gap-2">
           {services.map((service) => (
             <label
@@ -376,7 +376,7 @@ export default function BookingPage() {
       </section>
 
       <section className="mt-4 rounded-lg bg-white p-4 shadow">
-        <h2 className="font-semibold">3. Data e horario</h2>
+        <h2 className="font-semibold">3. Data e horário</h2>
         <div className="mt-2">
           <input
             type="date"
@@ -390,18 +390,18 @@ export default function BookingPage() {
           />
         </div>
         {availabilityLoading && (
-          <p className="mt-3 text-sm text-slate-500">Buscando horarios...</p>
+          <p className="mt-3 text-sm text-slate-500">Buscando horários...</p>
         )}
         {slots && slots.length === 0 && !availabilityLoading && (
           <div className="mt-3 rounded-lg bg-amber-50 p-3">
             <p className="text-sm font-medium text-amber-800">
-              Sem horarios livres nesta data.
+              Sem horários livres nesta data.
             </p>
             {waitlistDone ? (
               <div className="mt-2">
                 <p className="text-sm text-green-800">
                   Pronto! Vamos te avisar pelo WhatsApp se uma vaga abrir
-                  {waitlistTime ? ` as ${waitlistTime}` : ""}.
+                  {waitlistTime ? ` às ${waitlistTime}` : ""}.
                 </p>
                 {waitlistLink && (
                   <>
@@ -409,10 +409,10 @@ export default function BookingPage() {
                       href={waitlistLink}
                       className="mt-2 block rounded-lg bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-700"
                     >
-                      Acompanhar minha inscricao
+                      Acompanhar minha inscrição
                     </Link>
                     <p className="mt-1.5 text-xs text-amber-900">
-                      Guarde este link seguro: e por ele que voce confirma a
+                      Guarde este link seguro: é por ele que você confirma a
                       vaga quando ela abrir.
                     </p>
                   </>
@@ -421,8 +421,8 @@ export default function BookingPage() {
             ) : (
               <form className="mt-2 grid gap-2" onSubmit={submitWaitlist}>
                 <p className="text-xs text-amber-800">
-                  Quer que a gente avise se abrir uma vaga? Escolha o horario
-                  desejado — se ele ficar livre, voce recebe o convite em
+                  Quer que a gente avise se abrir uma vaga? Escolha o horário
+                  desejado — se ele ficar livre, você recebe o convite em
                   primeiro.
                 </p>
                 <input
@@ -461,7 +461,7 @@ export default function BookingPage() {
                   <span>
                     Aceito a{" "}
                     <a href="/privacidade" className="underline hover:text-amber-800">
-                      politica de privacidade
+                      política de privacidade
                     </a>{" "}
                     e o contato por WhatsApp caso abra uma vaga.
                   </span>
@@ -532,9 +532,9 @@ export default function BookingPage() {
             <span>
               Aceito a{" "}
               <a href="/privacidade" className="underline hover:text-green-800">
-                politica de privacidade
+                política de privacidade
               </a>{" "}
-              e o contato por WhatsApp sobre esta reserva (confirmacao e
+              e o contato por WhatsApp sobre esta reserva (confirmação e
               lembrete 24h antes).
             </span>
           </label>
@@ -544,7 +544,7 @@ export default function BookingPage() {
           {canConfirm && selectedService && selectedBarber && (
             <dl className="rounded-lg bg-slate-50 p-3 text-sm">
               <div className="flex gap-2">
-                <dt className="font-semibold">Servico:</dt>
+                <dt className="font-semibold">Serviço:</dt>
                 <dd>
                   {selectedService.name} ({selectedService.durationMinutes} min)
                 </dd>

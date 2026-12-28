@@ -70,7 +70,7 @@ function ManageContent() {
 
   const reload = useCallback(async () => {
     if (!token) {
-      setError("Link invalido: token de gerenciamento ausente");
+      setError("Link inválido: token de gerenciamento ausente");
       return;
     }
     try {
@@ -79,7 +79,7 @@ function ManageContent() {
       setError(
         e instanceof ApiError
           ? e.message
-          : "Nao foi possivel carregar a reserva",
+          : "Não foi possível carregar a reserva",
       );
     }
   }, [appointmentId, token]);
@@ -106,7 +106,7 @@ function ManageContent() {
   const canChange = appointment.status === "PENDING" || appointment.status === "CONFIRMED";
 
   async function onCancel() {
-    if (!window.confirm("Cancelar esta reserva? Esta acao nao pode ser desfeita.")) {
+    if (!window.confirm("Cancelar esta reserva? Esta ação não pode ser desfeita.")) {
       return;
     }
     setBusy(true);
@@ -138,7 +138,7 @@ function ManageContent() {
       if (availability.timezone) setTimezone(availability.timezone);
     } catch (e) {
       setSlots([]);
-      setError(e instanceof ApiError ? e.message : "Erro ao buscar horarios");
+      setError(e instanceof ApiError ? e.message : "Erro ao buscar horários");
     } finally {
       setBusy(false);
     }
@@ -186,11 +186,11 @@ function ManageContent() {
             <dd>{fullDate(appointment.startsAt, timezone)}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="font-semibold">Horario:</dt>
+            <dt className="font-semibold">Horário:</dt>
             <dd>{slotTime(appointment.startsAt, timezone)}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="font-semibold">Duracao:</dt>
+            <dt className="font-semibold">Duração:</dt>
             <dd>{appointment.durationMinutes} min</dd>
           </div>
           <div className="flex gap-2">
@@ -201,7 +201,7 @@ function ManageContent() {
 
         {canChange && (
           <p className="mt-4 rounded-lg bg-blue-50 p-3 text-xs text-blue-800">
-            Voce recebe um lembrete pelo WhatsApp ate 24 horas antes da
+            Você recebe um lembrete pelo WhatsApp até 24 horas antes da
             reserva. Se precisar, cancele ou remarque por aqui a qualquer
             momento.
           </p>
@@ -234,14 +234,14 @@ function ManageContent() {
           </div>
         ) : (
           <p className="mt-6 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-            Esta reserva nao pode mais ser alterada pelo link
+            Esta reserva não pode mais ser alterada pelo link
             (status: {statusLabel(appointment.status)}).
           </p>
         )}
 
         {rescheduling && canChange && (
           <div className="mt-4 rounded-lg border border-slate-200 p-4">
-            <h2 className="text-sm font-semibold">Novo horario</h2>
+            <h2 className="text-sm font-semibold">Novo horário</h2>
             <div className="mt-2 flex gap-2">
               <input
                 type="date"
@@ -265,7 +265,7 @@ function ManageContent() {
             </div>
             {slots && slots.length === 0 && (
               <p className="mt-3 text-sm text-slate-500">
-                Sem horarios livres nesta data.
+                Sem horários livres nesta data.
               </p>
             )}
             <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -290,7 +290,7 @@ function ManageContent() {
               disabled={!newSlot || busy}
               onClick={() => void onReschedule()}
             >
-              Confirmar novo horario
+              Confirmar novo horário
             </button>
           </div>
         )}

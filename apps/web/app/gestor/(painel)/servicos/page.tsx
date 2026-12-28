@@ -91,7 +91,7 @@ export default function ServicosPage() {
 
   async function onDelete(service: ServiceAdmin) {
     if (
-      !window.confirm(`Desativar o servico "${service.name}"? (soft delete)`)
+      !window.confirm(`Desativar o serviço "${service.name}"?`)
     ) {
       return;
     }
@@ -110,7 +110,7 @@ export default function ServicosPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold">Servicos</h1>
+      <h1 className="text-xl font-bold">Serviços</h1>
 
       {error && (
         <p className="mt-4 rounded-lg border border-red-900 bg-red-950/60 p-3 text-sm text-red-400" role="alert">
@@ -125,7 +125,7 @@ export default function ServicosPage() {
         <input
           required
           maxLength={120}
-          placeholder="Nome do servico"
+          placeholder="Nome do serviço"
           className="rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-zinc-100 sm:col-span-2"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -135,7 +135,7 @@ export default function ServicosPage() {
           type="number"
           min={1}
           max={480}
-          placeholder="Duracao (min)"
+          placeholder="Duração (min)"
           className="rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-zinc-100"
           value={duration}
           onChange={(e) => setDuration(e.target.value)}
@@ -144,14 +144,14 @@ export default function ServicosPage() {
           required
           type="text"
           inputMode="decimal"
-          placeholder="Preco (R$)"
+          placeholder="Preço (R$)"
           className="rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-zinc-100"
           value={priceReais}
           onChange={(e) => setPriceReais(e.target.value)}
         />
         <input
           maxLength={500}
-          placeholder="Descricao (opcional)"
+          placeholder="Descrição (opcional)"
           className="rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-zinc-100 sm:col-span-3"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -161,7 +161,7 @@ export default function ServicosPage() {
           className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-40"
           disabled={busy}
         >
-          Criar servico
+          Criar serviço
         </button>
       </form>
 
@@ -302,7 +302,7 @@ function EditServiceForm({
       />
       <input
         maxLength={500}
-        placeholder="Descricao"
+        placeholder="Descrição"
         className="rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-zinc-100 sm:col-span-3"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
