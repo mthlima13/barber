@@ -8,9 +8,19 @@ Preparo:
 
 ```bash
 docker compose -f infra/compose.yaml up --build
-# bootstrap do gestor (curl no README) + cadastro de 2 servicos,
-# 2 profissionais e expediente 09:00-19:00 no painel
+node scripts/seed-demo.mjs
 ```
+
+O seed (Node 18+, sem dependências) bootstrapa o gestor
+(`gestor@barbearia.local` / `senha-segura-123`), cadastra 3 serviços e 2
+profissionais (ter–sáb 09:00–19:00), cria 5 reservas de exemplo
+(confirmadas e pendentes) e inscreve 1 cliente na fila no mesmo horário de
+uma reserva pendente, e imprime os links seguros de cada uma. Se hoje for
+dia fechado ou a grade já estiver tomada, ele usa o próximo dia aberto em
+até 14 dias; para forçar a data: `SEED_DATE=2026-12-30 node scripts/seed-demo.mjs`.
+
+Para regravar o estado do zero: `docker compose -f infra/compose.yaml down -v`
+e suba de novo antes de rodar o seed.
 
 Dica de navegador: `F12` -> toggle device toolbar (view de celular ~390px)
 para as telas publicas; view desktop para o painel.
@@ -46,10 +56,12 @@ para as telas publicas; view desktop para o painel.
 
 ## 5. Fila de espera com oferta ativa
 
-- Crie uma inscricao "Avise-me" para um slot cheio e, pelo painel,
-  cancele a reserva que ocupa o slot -> a fila mostra o cliente com
-  **oferta ativa (timer de 5 min)**
-- Alternativa: `GET /gestor/fila` com cliente resolvido (nome/telefone)
+- O seed já deixa o cenário montado: no painel, cancele a reserva
+  **PENDING** de Lucas Ferreira -> a vaga é ofertada a Pedro Santos, que
+  aparece na fila com **oferta ativa (timer de 5 min)**
+- O link seguro impresso pelo seed (`/fila/{id}?t=...`) abre a página do
+  cliente com o countdown e o botão **"Aceitar vaga e reservar"**
+- Alternativa: `/gestor/fila` com cliente resolvido (nome/telefone)
 
 ## 6. Painel — notificacoes (outbox)
 

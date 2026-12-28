@@ -71,6 +71,9 @@ public class AvailabilityAdminService {
     }
 
     businessHours.deleteAllByTenantIdAndBarberId(tenantId, barberId);
+    // Sem flush, o Hibernate pode emitir os INSERTs antes dos DELETEs e
+    // violar uk_business_hours_barber_weekday ao salvar o expediente de novo.
+    businessHours.flush();
     List<BusinessHoursJpaEntity> saved =
         businessHours.saveAll(
             requests.stream()

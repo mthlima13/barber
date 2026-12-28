@@ -9,7 +9,7 @@ por **WhatsApp (Cloud API)** — tudo com LGPD desde a primeira linha.
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-brightgreen)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black)
-![Testes](https://img.shields.io/badge/testes%20de%20integra%C3%A7%C3%A3o-98-green)
+![Testes](https://img.shields.io/badge/testes%20de%20integra%C3%A7%C3%A3o-100-green)
 
 <!-- Screenshots: capture conforme docs/DEMO.md e descomente o bloco.
 <p align="center">
@@ -64,7 +64,7 @@ flowchart LR
 | Cliente recebe lembrete de reserva que cancelou? | Worker **suprime** mensagens obsoletas → status `SKIPPED` com motivo no painel (`OutboxWorker`) |
 | Brute force em rotas com token no caminho | Rate limit **antes do Spring Security**, por IP com janela deslizante (`RateLimitConfig`) |
 | Privacidade real | Consentimento na coleta, acesso/exclusão do titular, anonimização irreversível, política versionada (`PrivacyService`) |
-| Confiança de refatoração | **98 testes de integração** em PostgreSQL real (Testcontainers singleton + Flyway), CI no GitHub Actions |
+| Confiança de refatoração | **100 testes de integração** em PostgreSQL real (Testcontainers singleton + Flyway), CI no GitHub Actions |
 
 <details>
 <summary><strong>Funcionalidades</strong></summary>
@@ -133,7 +133,27 @@ docker compose -f infra/compose.yaml up --build
 - Web: http://localhost:3000
 - API: http://localhost:8081 (health: `GET /actuator/health`)
 
-Crie o primeiro gestor (cria a barbearia piloto):
+Popule a demonstração (bootstrap do gestor + catálogo + expediente +
+reservas + fila):
+
+```bash
+node scripts/seed-demo.mjs
+```
+
+- Gestor: `gestor@barbearia.local` / `senha-segura-123`
+- O script (Node 18+, sem dependências) fala só com a API: cria 3
+  serviços (Corte de cabelo, Barba, Corte + barba) e 2 profissionais com
+  expediente ter–sáb 09:00–19:00 e serviços vinculados, agenda 5 reservas
+  de exemplo (confirmadas e pendentes) e inscreve 1 cliente na fila no
+  mesmo horário de uma reserva pendente — cancelar essa reserva no painel
+  dispara a oferta de vaga. É idempotente e imprime os links seguros
+  (`/reservas/{id}?t=` e `/fila/{id}?t=`).
+- Se hoje não houver horário (dia fechado ou grade cheia), usa o próximo
+  dia aberto em até 14 dias. Variáveis opcionais: `BASE_URL`, `WEB_URL`,
+  `SLUG`, `MANAGER_EMAIL`, `MANAGER_PASSWORD`, `SEED_DATE` (força a data
+  das reservas) e `SEED_SKIP_APPOINTMENTS=1` (só catálogo/expediente).
+
+O bootstrap manual do primeiro gestor (o seed já faz isso):
 
 ```bash
 curl -X POST http://localhost:8081/api/v1/auth/bootstrap \
@@ -141,15 +161,13 @@ curl -X POST http://localhost:8081/api/v1/auth/bootstrap \
   -d '{"name":"Gestor","email":"gestor@barbearia.local","password":"senha-segura-123"}'
 ```
 
-No painel (`/gestor`), cadastre serviços e profissionais, libere o
-expediente — e o fluxo completo está de pé. Desenvolvimento sem Docker e
-demais variáveis: `.env.example`.
+Desenvolvimento sem Docker e demais variáveis: `.env.example`.
 
 ### Testes
 
 ```bash
 cd apps/api
-mvn verify   # 98 testes de integracao (Testcontainers; requer Docker)
+mvn verify   # 100 testes de integracao (Testcontainers; requer Docker)
 ```
 
 ### Métricas
@@ -171,8 +189,8 @@ barberflow/
 │   └── web/            # Next.js 15 (App Router, TypeScript, Tailwind)
 ├── infra/
 │   └── compose.yaml    # Compose de desenvolvimento (PostgreSQL + API + Web)
-├── docs/               # PRODUCAO.md, PILOTO.md, WHATSAPP.md
-└── scripts/            # smoke.sh e e2e.sh (verificacao pos-deploy)
+├── docs/               # PRODUCAO.md, PILOTO.md, WHATSAPP.md, DEMO.md
+└── scripts/            # seed-demo.mjs (demo local), smoke.sh e e2e.sh (pos-deploy)
 ```
 
 ## Roadmap
@@ -193,3 +211,4 @@ barberflow/
 - [`docs/PRODUCAO.md`](docs/PRODUCAO.md) — checklist de producao e pos-deploy
 - [`docs/WHATSAPP.md`](docs/WHATSAPP.md) — credenciais e templates da Meta
 - [`docs/PILOTO.md`](docs/PILOTO.md) — roteiro do piloto e metricas de sucesso
+- [`docs/DEMO.md`](docs/DEMO.md) — roteiro de captura das telas do portfólio

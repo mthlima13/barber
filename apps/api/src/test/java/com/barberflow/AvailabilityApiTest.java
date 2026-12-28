@@ -60,6 +60,29 @@ class AvailabilityApiTest extends BaseIntegrationTest {
   }
 
   @Test
+  void replaceHoursTwiceReplacesWithoutConflict() throws Exception {
+    String barberId = createBarber("Reexpediente " + UUID.randomUUID());
+    int weekday = weekdayOf(testDate());
+
+    var first = callAuth("PUT", "/api/v1/dashboard/barbers/" + barberId + "/hours",
+        "[{\"weekday\":" + weekday + ",\"startLocal\":\"09:00\",\"endLocal\":\"12:00\"}]");
+    assertThat(first.statusCode()).isEqualTo(200);
+
+    // Salvar de novo o mesmo dia (delete + insert na mesma transacao) nao
+    // pode colidir com uk_business_hours_barber_weekday.
+    var second = callAuth("PUT", "/api/v1/dashboard/barbers/" + barberId + "/hours",
+        "[{\"weekday\":" + weekday + ",\"startLocal\":\"10:00\",\"endLocal\":\"18:00\"}]");
+    assertThat(second.statusCode()).isEqualTo(200);
+    assertThat(second.body()).contains("\"startLocal\":\"10:00:00\"");
+    assertThat(second.body()).contains("\"endLocal\":\"18:00:00\"");
+
+    var get = callAuth("GET", "/api/v1/dashboard/barbers/" + barberId + "/hours", null);
+    assertThat(get.statusCode()).isEqualTo(200);
+    assertThat(get.body()).doesNotContain("\"startLocal\":\"09:00:00\"");
+    assertThat(get.body()).contains("\"startLocal\":\"10:00:00\"");
+  }
+
+  @Test
   void replaceHoursWithEndBeforeStartReturns400() throws Exception {
     String barberId = createBarber("Invalido " + UUID.randomUUID());
 
