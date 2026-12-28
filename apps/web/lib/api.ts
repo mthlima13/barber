@@ -431,6 +431,28 @@ export function putBarberHours(
   );
 }
 
+/** Servicos que o profissional atende (sem vinculo, nao ha disponibilidade). */
+export function getBarberServices(barberId: string, authToken: string) {
+  return request<ServiceAdmin[]>(
+    "GET",
+    `/api/v1/dashboard/barbers/${barberId}/services`,
+    { token: authToken },
+  );
+}
+
+/** Substitui o conjunto de servicos habilitados para o profissional. */
+export function putBarberServices(
+  barberId: string,
+  serviceIds: string[],
+  authToken: string,
+) {
+  return request<ServiceAdmin[]>(
+    "PUT",
+    `/api/v1/dashboard/barbers/${barberId}/services`,
+    { json: { serviceIds }, token: authToken },
+  );
+}
+
 // ------------------------------------------- dashboard: lista de espera
 
 export type WaitlistEntry = {

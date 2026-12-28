@@ -6,14 +6,19 @@ import {
   createBarberCredentials,
   deleteBarber,
   getBarberHours,
+  getBarberServices,
   listBarbers,
+  listServices,
   putBarberHours,
+  putBarberServices,
   updateBarber,
   ApiError,
   type BarberAdmin,
   type BusinessHour,
+  type ServiceAdmin,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
+import { price } from "@/lib/format";
 
 const WEEKDAYS = [
   { value: 0, label: "Domingo" },
@@ -28,8 +33,10 @@ const WEEKDAYS = [
 /** CRUD de profissionais + expediente (spec, secoes 6 e 7). */
 export default function ProfissionaisPage() {
   const [items, setItems] = useState<BarberAdmin[] | null>(null);
+  const [services, setServices] = useState<ServiceAdmin[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [hoursFor, setHoursFor] = useState<string | null>(null);
+  const [servicesFor, setServicesFor] = useState<string | null>(null);
   const [credentialsFor, setCredentialsFor] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,7 +46,12 @@ export default function ProfissionaisPage() {
   const load = useCallback(async () => {
     if (!token) return;
     try {
-      setItems(await listBarbers(token));
+      const [barberList, serviceList] = await Promise.all([
+        listBarbers(token),
+        listServices(token),
+      ]);
+      setItems(barberList);
+      setServices(serviceList);
     } catch (e) {
       handleError(e);
       setItems([]);
@@ -123,6 +135,10 @@ export default function ProfissionaisPage() {
   return (
     <div>
       <h1 className="text-xl font-bold">Profissionais</h1>
+      <p className="mt-1 text-xs text-zinc-500">
+        Cada profissional atende apenas os servicos vinculados a ele — vincule
+        ao menos um para liberar horarios na pagina publica.
+      </p>
 
       {error && (
         <p className="mt-4 rounded-lg border border-red-900 bg-red-950/60 p-3 text-sm text-red-400" role="alert">
@@ -193,6 +209,20 @@ export default function ProfissionaisPage() {
                   </button>
                   <button
                     type="button"
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
+                      servicesFor === barber.id
+                        ? "bg-zinc-700 text-zinc-100"
+                        : "border border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                    }`}
+                    disabled={busy}
+                    onClick={() =>
+                      setServicesFor(servicesFor === barber.id ? null : barber.id)
+                    }
+                  >
+                    Servicos
+                  </button>
+                  <button
+                    type="button"
                     className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-800 disabled:opacity-40"
                     disabled={busy}
                     onClick={() => void onToggleActive(barber)}
@@ -241,6 +271,16 @@ export default function ProfissionaisPage() {
                   }}
                 />
               )}
+              {servicesFor === barber.id && (
+                <ServicesEditor
+                  barberId={barber.id}
+                  services={services}
+                  onDone={(message) => {
+                    setServicesFor(null);
+                    setError(message);
+                  }}
+                />
+              )}
               {credentialsFor === barber.id && (
                 <CredentialsEditor
                   barberId={barber.id}
@@ -256,6 +296,109 @@ export default function ProfissionaisPage() {
         </ul>
       )}
     </div>
+  );
+}
+
+/**
+ * Vinculo de servicos do profissional (PUT /barbers/{id}/services): sem
+ * vinculo nao ha disponibilidade para ele na pagina publica.
+ */
+function ServicesEditor({
+  barberId,
+  services,
+  onDone,
+}: {
+  barberId: string;
+  services: ServiceAdmin[];
+  onDone: (error: string | null) => void;
+}) {
+  const [selected, setSelected] = useState<Set<string> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const token = getToken();
+
+  useEffect(() => {
+    (async () => {
+      if (!token) return;
+      try {
+        const enabled = await getBarberServices(barberId, token);
+        setSelected(new Set(enabled.map((s) => s.id)));
+      } catch {
+        // Falha ao carregar: comeca vazio para o gestor escolher de novo
+        setSelected(new Set());
+      }
+    })();
+  }, [barberId, token]);
+
+  function toggle(id: string) {
+    setSelected((current) => {
+      const next = new Set(current ?? []);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!token || selected === null) return;
+    setBusy(true);
+    try {
+      await putBarberServices(barberId, Array.from(selected), token);
+      onDone(null);
+    } catch (e) {
+      onDone(e instanceof ApiError ? e.message : "Erro ao salvar servicos");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="mt-4 border-t border-zinc-800 pt-4" onSubmit={submit}>
+      <h3 className="text-sm font-semibold">Servicos atendidos</h3>
+      {selected === null ? (
+        <p className="mt-2 text-sm text-zinc-400">Carregando...</p>
+      ) : services.length === 0 ? (
+        <p className="mt-2 text-sm text-zinc-400">
+          Nenhum servico cadastrado — crie os servicos na secao Servicos.
+        </p>
+      ) : (
+        <div className="mt-2 grid gap-1">
+          {services.map((service) => (
+            <label
+              key={service.id}
+              className="flex items-center gap-2 text-sm"
+            >
+              <input
+                type="checkbox"
+                checked={selected.has(service.id)}
+                disabled={!service.active}
+                onChange={() => toggle(service.id)}
+              />
+              <span
+                className={
+                  service.active ? "" : "text-zinc-500 line-through"
+                }
+              >
+                {service.name}
+              </span>
+              <span className="text-xs text-zinc-500">
+                {service.durationMinutes} min · {price(service.priceCents)}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+      <button
+        type="submit"
+        className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+        disabled={busy || selected === null}
+      >
+        {busy ? "Salvando..." : "Salvar servicos"}
+      </button>
+    </form>
   );
 }
 
