@@ -69,6 +69,51 @@ export function todayIn(timeZone: string): string {
   return isoDateLocal(new Date().toISOString(), timeZone);
 }
 
+/** Soma dias a uma data YYYY-MM-DD no calendario (sem depender do fuso). */
+export function addDaysIso(date: string, days: number): string {
+  const value = new Date(`${date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+
+/**
+ * Converte data + hora locais (YYYY-MM-DD, HH:mm) no fuso informado para
+ * ISO UTC — usado para enviar excecoes de agenda (a API trabalha com
+ * instantes UTC). Duas passadas cobrem mudancas de horario de verao.
+ */
+export function localDateTimeToIso(
+  date: string,
+  time: string,
+  timeZone: string,
+): string {
+  const asUtc = new Date(`${date}T${time}:00Z`);
+  const offsetMinutes = (instant: Date): number => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(instant);
+    const pick = (type: string) =>
+      Number(parts.find((part) => part.type === type)?.value ?? "0");
+    const wall = Date.UTC(
+      pick("year"),
+      pick("month") - 1,
+      pick("day"),
+      pick("hour"),
+      pick("minute"),
+      pick("second"),
+    );
+    return (wall - instant.getTime()) / 60000;
+  };
+  const guess = asUtc.getTime() - offsetMinutes(asUtc) * 60000;
+  return new Date(asUtc.getTime() - offsetMinutes(new Date(guess)) * 60000).toISOString();
+}
+
 /** Mascara BR enquanto digita: (11) 97000-0000. */
 export function maskPhone(value: string): string {
   const digits = value.replace(/\D/g, "");

@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
   createBarber,
   createBarberCredentials,
+  createBarberException,
   deleteBarber,
+  deleteBarberException,
+  getBarberExceptions,
   getBarberHours,
   getBarberServices,
   listBarbers,
@@ -15,10 +18,22 @@ import {
   ApiError,
   type BarberAdmin,
   type BusinessHour,
+  type ScheduleException,
   type ServiceAdmin,
 } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import { price } from "@/lib/format";
+import {
+  addDaysIso,
+  dateTime,
+  fullDate,
+  isoDateLocal,
+  localDateTimeToIso,
+  price,
+  slotTime,
+  todayIn,
+} from "@/lib/format";
+
+const TZ = "America/Sao_Paulo";
 
 const WEEKDAYS = [
   { value: 0, label: "Domingo" },
@@ -36,6 +51,7 @@ export default function ProfissionaisPage() {
   const [services, setServices] = useState<ServiceAdmin[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [hoursFor, setHoursFor] = useState<string | null>(null);
+  const [exceptionsFor, setExceptionsFor] = useState<string | null>(null);
   const [servicesFor, setServicesFor] = useState<string | null>(null);
   const [credentialsFor, setCredentialsFor] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -210,6 +226,22 @@ export default function ProfissionaisPage() {
                   <button
                     type="button"
                     className={`rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
+                      exceptionsFor === barber.id
+                        ? "bg-zinc-700 text-zinc-100"
+                        : "border border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                    }`}
+                    disabled={busy}
+                    onClick={() =>
+                      setExceptionsFor(
+                        exceptionsFor === barber.id ? null : barber.id,
+                      )
+                    }
+                  >
+                    Exceções
+                  </button>
+                  <button
+                    type="button"
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
                       servicesFor === barber.id
                         ? "bg-zinc-700 text-zinc-100"
                         : "border border-zinc-700 text-zinc-200 hover:bg-zinc-800"
@@ -270,6 +302,9 @@ export default function ProfissionaisPage() {
                     setError(message);
                   }}
                 />
+              )}
+              {exceptionsFor === barber.id && (
+                <ExceptionsEditor barberId={barber.id} />
               )}
               {servicesFor === barber.id && (
                 <ServicesEditor
@@ -516,6 +551,208 @@ function HoursEditor({
         Salvar expediente
       </button>
     </form>
+  );
+}
+
+/**
+ * Excecoes de agenda do profissional (spec, secao 7.5): folgas fecham o
+ * dia inteiro (DAY_OFF) e bloqueios removem um intervalo pontual (BLOCK)
+ * da grade publica. A API recebe instantes UTC; o formulario trabalha no
+ * fuso da barbearia.
+ */
+function ExceptionsEditor({ barberId }: { barberId: string }) {
+  const [items, setItems] = useState<ScheduleException[] | null>(null);
+  const [kind, setKind] = useState<"DAY_OFF" | "BLOCK">("DAY_OFF");
+  const [date, setDate] = useState("");
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("12:00");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const token = getToken();
+
+  const load = useCallback(async () => {
+    if (!token) return;
+    try {
+      setItems(await getBarberExceptions(barberId, token));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Erro ao carregar exceções");
+      setItems([]);
+    }
+  }, [barberId, token]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!token || !date) return;
+    setError(null);
+    setMessage(null);
+    const start = startTime.slice(0, 5);
+    const end = endTime.slice(0, 5);
+    if (kind === "BLOCK" && start >= end) {
+      setError("O horário final precisa ser depois do inicial");
+      return;
+    }
+    setBusy(true);
+    try {
+      const startAt = localDateTimeToIso(
+        date,
+        kind === "DAY_OFF" ? "00:00" : start,
+        TZ,
+      );
+      const endAt =
+        kind === "DAY_OFF"
+          ? localDateTimeToIso(addDaysIso(date, 1), "00:00", TZ)
+          : localDateTimeToIso(date, end, TZ);
+      await createBarberException(barberId, { startAt, endAt, kind }, token);
+      setMessage(
+        kind === "DAY_OFF" ? "Folga adicionada." : "Bloqueio adicionado.",
+      );
+      setDate("");
+      await load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Erro ao salvar exceção");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(item: ScheduleException) {
+    if (!token) return;
+    const label = item.kind === "DAY_OFF" ? "a folga" : "o bloqueio";
+    if (!window.confirm(`Remover ${label}?`)) return;
+    setError(null);
+    setMessage(null);
+    setBusy(true);
+    try {
+      await deleteBarberException(barberId, item.id, token);
+      setMessage("Exceção removida.");
+      await load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Erro ao remover exceção");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 border-t border-zinc-800 pt-4">
+      <h3 className="text-sm font-semibold">Exceções de agenda</h3>
+      <p className="mt-1 text-xs text-zinc-500">
+        Folgas fecham o dia inteiro; bloqueios removem apenas o horário
+        informado da grade pública.
+      </p>
+      <form
+        className="mt-3 flex flex-wrap items-end gap-2"
+        onSubmit={submit}
+      >
+        <label className="flex flex-col gap-1 text-xs text-zinc-400">
+          Tipo
+          <select
+            className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-sm text-zinc-100"
+            value={kind}
+            onChange={(e) => setKind(e.target.value as "DAY_OFF" | "BLOCK")}
+          >
+            <option value="DAY_OFF">Folga (dia todo)</option>
+            <option value="BLOCK">Bloqueio (horário)</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-zinc-400">
+          Data
+          <input
+            type="date"
+            required
+            min={todayIn(TZ)}
+            className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-sm text-zinc-100"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </label>
+        {kind === "BLOCK" && (
+          <>
+            <label className="flex flex-col gap-1 text-xs text-zinc-400">
+              Início
+              <input
+                type="time"
+                required
+                className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-sm text-zinc-100"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-zinc-400">
+              Fim
+              <input
+                type="time"
+                required
+                className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-sm text-zinc-100"
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+              />
+            </label>
+          </>
+        )}
+        <button
+          type="submit"
+          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+          disabled={busy}
+        >
+          {busy ? "Salvando..." : "Adicionar"}
+        </button>
+      </form>
+
+      {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+      {message && <p className="mt-2 text-sm text-emerald-400">{message}</p>}
+
+      {items === null ? (
+        <p className="mt-3 text-sm text-zinc-400">Carregando...</p>
+      ) : items.length === 0 ? (
+        <p className="mt-3 text-sm text-zinc-500">
+          Nenhuma folga ou bloqueio cadastrado.
+        </p>
+      ) : (
+        <ul className="mt-3 grid gap-1">
+          {items.map((item) => {
+            const sameDay =
+              isoDateLocal(item.startAt, TZ) === isoDateLocal(item.endAt, TZ);
+            return (
+              <li
+                key={item.id}
+                className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-[#141414] p-2 text-xs"
+              >
+                <span
+                  className={`rounded-full px-2 py-0.5 font-semibold ${
+                    item.kind === "DAY_OFF"
+                      ? "bg-amber-400/15 text-amber-300"
+                      : "bg-sky-400/15 text-sky-300"
+                  }`}
+                >
+                  {item.kind === "DAY_OFF" ? "Folga" : "Bloqueio"}
+                </span>
+                <span className="text-zinc-200">
+                  {item.kind === "DAY_OFF"
+                    ? `${fullDate(item.startAt, TZ)} — dia todo`
+                    : sameDay
+                      ? `${dateTime(item.startAt, TZ)} até ${slotTime(item.endAt, TZ)}`
+                      : `${dateTime(item.startAt, TZ)} até ${dateTime(item.endAt, TZ)}`}
+                </span>
+                <button
+                  type="button"
+                  className="ml-auto rounded-lg border border-red-900 px-2 py-1 text-red-400 hover:bg-red-950/60 disabled:opacity-40"
+                  disabled={busy}
+                  onClick={() => void remove(item)}
+                >
+                  Remover
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 

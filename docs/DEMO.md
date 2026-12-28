@@ -63,13 +63,18 @@ para as telas publicas; view desktop para o painel.
   cliente com o countdown e o botão **"Aceitar vaga e reservar"**
 - Alternativa: `/gestor/fila` com cliente resolvido (nome/telefone)
 
-## 6. Painel — notificacoes (outbox)
+## 6. Painel — notificações (outbox) e auditoria
 
-- Rola ate a secao **"Notificacoes (outbox)"**: eventos SENT (verde),
-  PENDING (ambar) e, se quiser demonstrar resiliencia, um FAILED
-  (vermelho com o erro) — em dev basta derrubar o WhatsApp
-  (`WHATSAPP_ENABLED=false` nao gera FAILED; FAILED so aparece com
-  entrega real falhando)
+- No Dashboard, seção **"Notificações (outbox)"**: eventos SENT (verde),
+  PENDING (âmbar) e, se quiser demonstrar resiliência, um FAILED
+  (vermelho com o erro) — em dev `WHATSAPP_ENABLED=false` não gera FAILED;
+  FAILED só aparece com entrega real falhando. Um evento FAILED mostra o
+  botão **"Tentar novamente"** (reenfileira para o worker e registra a
+  ação na auditoria)
+- Bônus: `/gestor/auditoria` lista as ações do painel (reservas, agenda,
+  outbox, configurações) com filtro por área — sem dados pessoais
+- Em Profissionais → **Exceções**, dá para capturar uma folga ou bloqueio
+  pontual fechando a grade pública sem mexer no expediente semanal
 
 ## GIF opcional (hero do README)
 

@@ -9,7 +9,7 @@ por **WhatsApp (Cloud API)** — tudo com LGPD desde a primeira linha.
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-brightgreen)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black)
-![Testes](https://img.shields.io/badge/testes%20de%20integra%C3%A7%C3%A3o-100-green)
+![Testes](https://img.shields.io/badge/testes%20de%20integra%C3%A7%C3%A3o-104-green)
 
 <!-- Screenshots: capture conforme docs/DEMO.md e descomente o bloco.
 <p align="center">
@@ -64,7 +64,8 @@ flowchart LR
 | Cliente recebe lembrete de reserva que cancelou? | Worker **suprime** mensagens obsoletas → status `SKIPPED` com motivo no painel (`OutboxWorker`) |
 | Brute force em rotas com token no caminho | Rate limit **antes do Spring Security**, por IP com janela deslizante (`RateLimitConfig`) |
 | Privacidade real | Consentimento na coleta, acesso/exclusão do titular, anonimização irreversível, política versionada (`PrivacyService`) |
-| Confiança de refatoração | **100 testes de integração** em PostgreSQL real (Testcontainers singleton + Flyway), CI no GitHub Actions |
+| Notificação FAILED não fica perdida | Retry manual no dashboard reenfileira o evento (`PENDING`, contador zerado) e audita a ação (`OutboxAdminService`) |
+| Confiança de refatoração | **104 testes de integração** em PostgreSQL real (Testcontainers singleton + Flyway), CI no GitHub Actions |
 
 <details>
 <summary><strong>Funcionalidades</strong></summary>
@@ -77,9 +78,11 @@ flowchart LR
   expira e devolve ao próximo)
 - **Link seguro** (`/reservas/{id}?t=...`): consulta, remarca e cancela sem
   conta; token único, no banco só o hash
-- **Painel do gestor** (`/gestor`): agenda do dia com cartões-resumo
-  (receita prevista, fila, outbox), CRUD de catálogo, fila com cliente
-  resolvido, notificações (outbox), auditoria
+- **Painel do gestor** (`/gestor`): agenda semanal em grade por
+  profissional, dashboard do dia (receita prevista, próximas reservas,
+  outbox com retry manual de `FAILED`), CRUD de catálogo, vínculo de
+  serviços, exceções de agenda (folga/bloqueio), fila com cliente
+  resolvido, notificações e auditoria das ações
 - **Papel BARBER**: profissional vê e altera **apenas a própria agenda**;
   reserva de colega responde 404 e o CRUD do painel, 403
 - **Lembrete 24h** e **expiração de PENDING** (job cancela pendente fora do
@@ -114,7 +117,8 @@ Dashboard do gestor (`MANAGER`) e agenda do profissional (`BARBER`):
   `/{id}/services`, `/{id}/exceptions`, `/{id}/credentials`)
 - `GET /api/v1/dashboard/appointments?date=` + `PATCH /{id}/status`
 - `GET /api/v1/dashboard/waitlist` + `POST /waitlist/process`
-- `GET /api/v1/dashboard/outbox` e `GET /api/v1/dashboard/audit`
+- `GET /api/v1/dashboard/outbox` + `POST /outbox/{id}/retry` (reenfileira `FAILED`)
+- `GET /api/v1/dashboard/audit` — auditoria das ações (sem dados pessoais)
 - `GET|PATCH /api/v1/dashboard/settings` — WhatsApp do gestor
 - `GET /api/v1/dashboard/barber/agenda?date=` + `PATCH .../appointments/{id}/status` (BARBER)
 
@@ -167,7 +171,7 @@ Desenvolvimento sem Docker e demais variáveis: `.env.example`.
 
 ```bash
 cd apps/api
-mvn verify   # 100 testes de integracao (Testcontainers; requer Docker)
+mvn verify   # 104 testes de integracao (Testcontainers; requer Docker)
 ```
 
 ### Métricas

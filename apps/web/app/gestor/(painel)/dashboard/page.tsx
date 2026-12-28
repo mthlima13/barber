@@ -8,6 +8,7 @@ import {
   getSummary,
   listBarbers,
   listServices,
+  retryOutboxEvent,
   ApiError,
   type Appointment,
   type BarberAdmin,
@@ -31,6 +32,8 @@ export default function DashboardPage() {
   const [services, setServices] = useState<ServiceAdmin[]>([]);
   const [barbers, setBarbers] = useState<BarberAdmin[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+  const [outboxNotice, setOutboxNotice] = useState<string | null>(null);
 
   const token = getToken();
   const date = todayIn(TZ);
@@ -64,6 +67,25 @@ export default function DashboardPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function onRetryOutbox(eventId: string) {
+    if (!token) return;
+    setRetryingId(eventId);
+    setOutboxNotice(null);
+    try {
+      await retryOutboxEvent(eventId, token);
+      setOutboxNotice(
+        "Notificação reenfileirada — o worker tenta a entrega no próximo ciclo.",
+      );
+      await load();
+    } catch (e) {
+      setOutboxNotice(
+        e instanceof ApiError ? e.message : "Erro ao reenviar notificação",
+      );
+    } finally {
+      setRetryingId(null);
+    }
+  }
 
   const serviceById = useMemo(
     () => new Map(services.map((s) => [s.id, s])),
@@ -220,12 +242,25 @@ export default function DashboardPage() {
                     {outbox.filter((e) => e.status === "FAILED").length} com
                     falha
                   </p>
+                  {outboxNotice && (
+                    <p className="mt-2 text-xs text-amber-300">{outboxNotice}</p>
+                  )}
                   <ul className="mt-3 grid gap-1">
                     {outbox.slice(0, 8).map((event) => (
-                      <OutboxRow key={event.id} event={event} />
+                      <OutboxRow
+                        key={event.id}
+                        event={event}
+                        retrying={retryingId === event.id}
+                        onRetry={(id) => void onRetryOutbox(id)}
+                      />
                     ))}
                   </ul>
                 </>
+              )}
+              {outbox !== null && outbox.length > 0 && !outboxNotice && (
+                <p className="mt-2 text-xs text-zinc-500">
+                  Eventos com falha (FAILED) podem ser reenviados manualmente.
+                </p>
               )}
             </section>
           </div>
@@ -293,8 +328,16 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-/** Linha da outbox (falha destacada com o erro da ultima tentativa). */
-function OutboxRow({ event }: { event: OutboxEvent }) {
+/** Linha da outbox (falha destacada com o erro e retry manual). */
+function OutboxRow({
+  event,
+  retrying,
+  onRetry,
+}: {
+  event: OutboxEvent;
+  retrying: boolean;
+  onRetry: (id: string) => void;
+}) {
   const badge =
     event.status === "SENT"
       ? "bg-emerald-400/15 text-emerald-300"
@@ -315,14 +358,26 @@ function OutboxRow({ event }: { event: OutboxEvent }) {
         {event.status}
       </span>
       <span className="font-medium text-zinc-200">{event.eventType}</span>
-      <span className="ml-auto text-zinc-500">
-        {new Intl.DateTimeFormat("pt-BR", {
-          day: "2-digit",
-          month: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: TZ,
-        }).format(new Date(event.createdAt))}
+      <span className="ml-auto flex items-center gap-2">
+        <span className="text-zinc-500">
+          {new Intl.DateTimeFormat("pt-BR", {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: TZ,
+          }).format(new Date(event.createdAt))}
+        </span>
+        {event.status === "FAILED" && (
+          <button
+            type="button"
+            onClick={() => onRetry(event.id)}
+            disabled={retrying}
+            className="rounded-md border border-amber-400/40 px-2 py-0.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-400/10 disabled:opacity-40"
+          >
+            {retrying ? "Reenviando..." : "Tentar novamente"}
+          </button>
+        )}
       </span>
       {event.lastError && (
         <span

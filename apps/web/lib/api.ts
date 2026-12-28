@@ -468,6 +468,48 @@ export function putBarberHours(
   );
 }
 
+/** Excecao de agenda do profissional: folga (DAY_OFF) ou bloqueio (BLOCK). */
+export type ScheduleException = {
+  id: string;
+  startAt: string;
+  endAt: string;
+  kind: string;
+  createdAt: string;
+};
+
+export function getBarberExceptions(barberId: string, authToken: string) {
+  return request<ScheduleException[]>(
+    "GET",
+    `/api/v1/dashboard/barbers/${barberId}/exceptions`,
+    { token: authToken },
+  );
+}
+
+/** Cria folga/bloqueio pontual (intervalo semiaberto [startAt, endAt) em UTC). */
+export function createBarberException(
+  barberId: string,
+  body: { startAt: string; endAt: string; kind: "DAY_OFF" | "BLOCK" },
+  authToken: string,
+) {
+  return request<ScheduleException>(
+    "POST",
+    `/api/v1/dashboard/barbers/${barberId}/exceptions`,
+    { json: body, token: authToken },
+  );
+}
+
+export function deleteBarberException(
+  barberId: string,
+  exceptionId: string,
+  authToken: string,
+) {
+  return request<void>(
+    "DELETE",
+    `/api/v1/dashboard/barbers/${barberId}/exceptions/${exceptionId}`,
+    { token: authToken },
+  );
+}
+
 /** Servicos que o profissional atende (sem vinculo, nao ha disponibilidade). */
 export function getBarberServices(barberId: string, authToken: string) {
   return request<ServiceAdmin[]>(
@@ -542,6 +584,35 @@ export type OutboxEvent = {
 /** Ultimos eventos da outbox do tenant (mais recentes primeiro). */
 export function getOutbox(authToken: string) {
   return request<OutboxEvent[]>("GET", "/api/v1/dashboard/outbox", {
+    token: authToken,
+  });
+}
+
+/** Reenfileira um evento FAILED (o worker tenta a entrega no proximo ciclo). */
+export function retryOutboxEvent(eventId: string, authToken: string) {
+  return request<OutboxEvent>(
+    "POST",
+    `/api/v1/dashboard/outbox/${eventId}/retry`,
+    { token: authToken },
+  );
+}
+
+// -------------------------------------------------- dashboard: auditoria
+
+/** Acao registrada na auditoria (sem dados pessoais: ids, acao e momento). */
+export type AuditEvent = {
+  id: string;
+  tenantId: string;
+  actorId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  createdAt: string;
+};
+
+/** Eventos de auditoria do tenant (mais recentes primeiro). */
+export function getAudit(authToken: string) {
+  return request<AuditEvent[]>("GET", "/api/v1/dashboard/audit", {
     token: authToken,
   });
 }
