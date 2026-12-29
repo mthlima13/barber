@@ -4,6 +4,12 @@ Como preparar o estado e capturar as telas que contam a historia do
 sistema em 6 imagens. Depois de capturar, salve em `docs/img/` e
 descomente o bloco "Screenshots" no README.
 
+As 5 capturas oficiais já estão em `docs/img/` e aparecem no README:
+`reserva-publica.png`, `link-seguro.png`, `fila-oferta.png`,
+`painel-gestor.png` e `painel-dashboard.png` (mobile 390x844 @2x e
+desktop 1440x900). O roteiro abaixo serve para refazê-las quando a
+interface mudar.
+
 Preparo:
 
 ```bash

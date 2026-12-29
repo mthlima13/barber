@@ -11,13 +11,30 @@ por **WhatsApp (Cloud API)** — tudo com LGPD desde a primeira linha.
 ![Next.js](https://img.shields.io/badge/Next.js-15-black)
 ![Testes](https://img.shields.io/badge/testes%20de%20integra%C3%A7%C3%A3o-110-green)
 
-<!-- Screenshots: capture conforme docs/DEMO.md e descomente o bloco.
 <p align="center">
-  <img src="docs/img/reserva-publica.png" width="280" alt="Reserva publica" />
-  <img src="docs/img/link-seguro.png" width="280" alt="Link seguro" />
-  <img src="docs/img/painel-gestor.png" width="280" alt="Painel do gestor" />
+  <img src="docs/img/painel-gestor.png" width="840" alt="Agenda semanal do gestor no BarberFlow" />
 </p>
--->
+<p align="center">
+  <sub><b>Painel do gestor</b> — agenda semanal em linhas de 1h, filtro por profissional e status por cor</sub>
+</p>
+
+<p align="center">
+  <img src="docs/img/painel-dashboard.png" width="840" alt="Dashboard do gestor com resumo do dia e notificações (outbox)" />
+</p>
+<p align="center">
+  <sub><b>Dashboard</b> — resumo do dia, próximas reservas e saúde da outbox de notificações</sub>
+</p>
+
+<p align="center">
+  <img src="docs/img/reserva-publica.png" width="230" alt="Reserva pública no celular" />
+  &nbsp;
+  <img src="docs/img/link-seguro.png" width="230" alt="Link seguro de gerenciamento da reserva" />
+  &nbsp;
+  <img src="docs/img/fila-oferta.png" width="230" alt="Oferta de vaga na fila de espera" />
+</p>
+<p align="center">
+  <sub><b>Fluxo do cliente</b> — reserva pública sem conta, link seguro para remarcar/cancelar e oferta de vaga da fila de espera com prazo de 5 min</sub>
+</p>
 
 ```mermaid
 flowchart LR
