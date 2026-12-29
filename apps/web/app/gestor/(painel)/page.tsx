@@ -24,11 +24,11 @@ const MONTHS = [
 ];
 const WEEKDAYS_SHORT = ["SEG", "TER", "QUA", "QUI", "SEX", "SAB", "DOM"];
 
-/** Grade de 30 min: eixo das 08:00 as 20:00 (24 linhas de 48px). */
+/** Grade de 1h: eixo das 08:00 as 20:00 (12 linhas de 96px). */
 const DAY_START_MIN = 8 * 60;
 const DAY_END_MIN = 20 * 60;
-const SLOT = 30;
-const ROW_H = 48;
+const SLOT = 60;
+const ROW_H = 96;
 const ROWS = (DAY_END_MIN - DAY_START_MIN) / SLOT;
 
 /** Acoes por status (maquina de estados da API, secao 8) — tema escuro. */
@@ -122,7 +122,7 @@ function hourLabel(minutes: number): string {
 // ------------------------------------------------------------------ pagina
 
 /**
- * Agenda SEMANAL do gestor (7 colunas x eixo de 30 min, cartoes das
+ * Agenda SEMANAL do gestor (7 colunas x eixo de 1h, cartoes das
  * reservas posicionados pela hora): filtro por profissional, navegacao
  * de semana e transicoes de status no cartao (spec, secao 6).
  */
@@ -375,9 +375,7 @@ export default function AgendaPage() {
                       style={{ height: ROW_H }}
                       className="flex items-start justify-end pr-2 pt-1 text-[11px] text-zinc-500"
                     >
-                      {slot % 2 === 0
-                        ? hourLabel(DAY_START_MIN + slot * SLOT)
-                        : ""}
+                      {hourLabel(DAY_START_MIN + slot * SLOT)}
                     </div>
                   ))}
                 </div>
@@ -453,7 +451,7 @@ function FilterChip({
   );
 }
 
-/** Coluna do dia: slots de 30 min clicaveis + cartoes por hora real. */
+/** Coluna do dia: slots de 1h clicaveis + cartoes por hora real. */
 function DayColumn({
   date,
   items,
