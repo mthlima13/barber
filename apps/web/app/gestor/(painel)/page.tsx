@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   getAgenda,
   listBarbers,
@@ -13,7 +14,7 @@ import {
   type BarberAdmin,
   type ServiceAdmin,
 } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getToken, getUser } from "@/lib/auth";
 import { price, statusLabel, todayIn } from "@/lib/format";
 
 const TZ = "America/Sao_Paulo";
@@ -138,6 +139,14 @@ export default function AgendaPage() {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const token = getToken();
+  const router = useRouter();
+
+  // Acesso direto (bookmark) de um BARBER a /gestor: vai para a propria agenda.
+  useEffect(() => {
+    if (getUser()?.role === "BARBER") {
+      router.replace("/gestor/minha-agenda");
+    }
+  }, [router]);
 
   const weekStart = useMemo(() => weekStartOf(weekAnchor), [weekAnchor]);
   const weekDates = useMemo(
@@ -148,7 +157,7 @@ export default function AgendaPage() {
   const today = todayIn(TZ);
 
   const load = useCallback(async () => {
-    if (!token) return;
+    if (!token || getUser()?.role === "BARBER") return;
     setError(null);
     try {
       const [serviceList, barberList, ...perDay] = await Promise.all([

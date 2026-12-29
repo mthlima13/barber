@@ -21,7 +21,10 @@ export default function LoginPage() {
     try {
       const session = await login(email.trim(), password);
       saveSession(session.accessToken, session.user);
-      router.replace("/gestor");
+      // BARBER so acessa "Minha agenda"; gestor vai para a agenda semanal.
+      router.replace(
+        session.user.role === "BARBER" ? "/gestor/minha-agenda" : "/gestor",
+      );
     } catch (e) {
       setError(
         e instanceof ApiError
